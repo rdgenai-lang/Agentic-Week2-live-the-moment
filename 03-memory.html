@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Memory & Agentic RAG · MokshPath Interactive Lesson</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;--blue:#4285F4;--purple:#7E57C2;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;min-height:100vh}
+
+.topbar{background:var(--bg-card);border-bottom:1px solid var(--border);padding:0 2rem;height:72px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:1rem}
+.lesson-tag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--orange);background:var(--orange-glow);padding:.35rem .75rem;border-radius:50px}
+.lesson-title{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--navy)}
+.topbar-logo{width:54px;height:54px}
+.topbar-logo img{width:100%;height:100%;object-fit:contain}
+
+.container{max-width:1100px;margin:0 auto;padding:2.5rem 2rem 4rem}
+.hero-section{text-align:center;margin-bottom:3rem}
+.hero-section h1{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);color:var(--navy);line-height:1.2;margin-bottom:.7rem}
+.hero-section h1 em{font-style:normal;color:var(--orange)}
+.hero-section p{font-size:1rem;color:var(--text-secondary);line-height:1.6;max-width:620px;margin:0 auto}
+
+.lesson-block{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;margin-bottom:1.8rem;box-shadow:var(--shadow-sm)}
+.block-label{display:inline-flex;align-items:center;gap:.4rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+.block-label .dot{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.block-title{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--navy);margin-bottom:.4rem}
+.block-sub{font-size:.9rem;color:var(--text-secondary);line-height:1.6;margin-bottom:1.5rem}
+
+/* Dual memory comparison */
+.dual-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-bottom:1.2rem}
+.mem-panel{background:var(--bg-light);border:2px solid var(--border);border-radius:var(--radius-sm);padding:1.2rem;display:flex;flex-direction:column;min-height:420px}
+.mem-panel.buffer{border-top:4px solid var(--blue)}
+.mem-panel.summary{border-top:4px solid var(--orange)}
+.mem-panel-header{margin-bottom:1rem}
+.mem-panel-header h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.2rem;display:flex;align-items:center;gap:.5rem}
+.mem-panel-header .badge{font-size:.6rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.15rem .5rem;border-radius:4px;color:#fff}
+.mem-panel.buffer .badge{background:var(--blue)}
+.mem-panel.summary .badge{background:var(--orange)}
+.mem-panel-header p{font-size:.78rem;color:var(--text-secondary);line-height:1.5}
+.mem-content{flex:1;background:#fff;border-radius:6px;padding:.8rem;font-family:'JetBrains Mono',monospace;font-size:.74rem;line-height:1.55;overflow-y:auto;max-height:280px;min-height:200px;color:var(--text-primary);border:1px solid var(--border);margin-bottom:.7rem}
+.mem-content .user-msg{color:var(--blue);margin-bottom:.3rem}
+.mem-content .ai-msg{color:var(--text-primary);margin-bottom:.7rem}
+.mem-content .summary-line{color:var(--orange);margin-bottom:.5rem;font-style:italic;border-left:2px solid var(--orange);padding-left:.5rem}
+.mem-content .empty{color:var(--text-muted);font-style:italic}
+.mem-stats{display:flex;gap:.7rem;font-size:.7rem}
+.mem-stat{background:#fff;border:1px solid var(--border);border-radius:6px;padding:.4rem .65rem;flex:1;text-align:center}
+.mem-stat .stat-val{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);font-weight:700;line-height:1}
+.mem-stat .stat-lbl{font-size:.62rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:.05em;margin-top:.2rem}
+.mem-stat.warn .stat-val{color:#E57373}
+.mem-stat.ok .stat-val{color:var(--green)}
+
+/* Chat input */
+.chat-input-row{display:flex;gap:.5rem;margin-bottom:.8rem}
+.chat-input{flex:1;padding:.7rem .9rem;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:.85rem;background:#fff;transition:all .2s}
+.chat-input:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,122,46,0.1)}
+.btn{padding:.65rem 1.2rem;border:none;border-radius:8px;font-family:inherit;font-size:.83rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;text-decoration:none}
+.btn-primary{background:var(--orange);color:#fff}.btn-primary:hover{background:var(--orange-dark);transform:translateY(-1px);box-shadow:0 4px 14px rgba(232,122,46,0.3)}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text-secondary)}.btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
+.btn-small{padding:.4rem .9rem;font-size:.75rem}
+
+.preset-row{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem}
+.preset-btn{padding:.35rem .75rem;border:1px solid var(--border);background:var(--bg-card);border-radius:50px;font-size:.72rem;color:var(--text-secondary);cursor:pointer;font-family:inherit;transition:all .2s}
+.preset-btn:hover{border-color:var(--orange);color:var(--orange)}
+
+.takeaway{background:linear-gradient(135deg,rgba(66,133,244,0.06),rgba(232,122,46,0.06));border-radius:var(--radius-sm);padding:1.1rem 1.3rem;margin-top:.5rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem}
+.takeaway-col h5{font-size:.78rem;font-weight:700;color:var(--navy);margin-bottom:.3rem;display:flex;align-items:center;gap:.4rem}
+.takeaway-col h5 .ic{width:18px;height:18px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:.65rem;font-weight:800}
+.takeaway-col.buffer h5 .ic{background:var(--blue)}
+.takeaway-col.summary h5 .ic{background:var(--orange)}
+.takeaway-col p{font-size:.78rem;color:var(--text-secondary);line-height:1.55}
+
+/* RAG section */
+.rag-stage{background:var(--bg-light);border-radius:var(--radius-sm);padding:1.3rem}
+.rag-flow{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem;margin-bottom:1.2rem;align-items:stretch}
+.rag-step{background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:.7rem .6rem;text-align:center;position:relative;transition:all .3s;opacity:.5}
+.rag-step.lit{opacity:1;border-color:var(--orange);box-shadow:0 4px 12px rgba(232,122,46,0.15);transform:translateY(-2px)}
+.rag-step .num{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--orange-glow);color:var(--orange);font-size:.7rem;font-weight:700;line-height:22px;margin-bottom:.3rem}
+.rag-step.lit .num{background:var(--orange);color:#fff}
+.rag-step .label{font-size:.7rem;font-weight:600;color:var(--navy);line-height:1.25}
+.rag-step .sub{font-size:.6rem;color:var(--text-muted);margin-top:.15rem}
+
+/* Knowledge base */
+.kb-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem}
+.kb-card{background:#fff;border:1px solid var(--border);border-radius:8px;padding:.85rem;font-size:.76rem;color:var(--text-secondary);line-height:1.55;transition:all .3s;cursor:default;position:relative}
+.kb-card.retrieved{border-color:var(--green);background:var(--green-light);box-shadow:0 4px 12px rgba(76,175,80,0.18);transform:translateY(-2px)}
+.kb-card.retrieved::before{content:'RETRIEVED';position:absolute;top:-8px;left:.8rem;background:var(--green);color:#fff;font-size:.55rem;font-weight:700;letter-spacing:.08em;padding:.15rem .5rem;border-radius:4px}
+.kb-card .doc-tag{font-size:.6rem;color:var(--text-muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-bottom:.3rem;font-family:'JetBrains Mono',monospace}
+.kb-card.retrieved .doc-tag{color:var(--green)}
+
+.rag-query{display:flex;gap:.5rem;margin-bottom:1rem;align-items:center;flex-wrap:wrap}
+.rag-query-label{font-size:.72rem;color:var(--text-muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase}
+.rag-query-input{flex:1;min-width:240px;padding:.6rem .9rem;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:.85rem;background:#fff}
+.rag-query-input:focus{outline:none;border-color:var(--orange)}
+
+.rag-trace{background:var(--navy-dark);color:#E8E8F0;border-radius:8px;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.65;max-height:240px;overflow-y:auto;min-height:90px;margin-top:.8rem}
+.rag-trace .line{padding:.3rem .55rem;border-radius:5px;margin-bottom:.3rem;border-left:3px solid transparent;animation:slideIn .3s ease}
+.rag-trace .line.think{border-left-color:var(--orange);background:rgba(232,122,46,0.1)}
+.rag-trace .line.tool{border-left-color:var(--blue);background:rgba(66,133,244,0.1)}
+.rag-trace .line.docs{border-left-color:var(--green);background:rgba(76,175,80,0.1)}
+.rag-trace .line.ans{border-left-color:#fff;background:rgba(255,255,255,0.08);font-weight:600}
+.rag-trace .tag{display:inline-block;font-size:.62rem;font-weight:700;text-transform:uppercase;letter-spacing:.07em;padding:.08rem .4rem;border-radius:4px;margin-right:.5rem;color:#fff}
+.rag-trace .think .tag{background:var(--orange)}
+.rag-trace .tool .tag{background:var(--blue)}
+.rag-trace .docs .tag{background:var(--green)}
+.rag-trace .ans .tag{background:#fff;color:var(--navy)}
+.rag-trace .empty{color:rgba(255,255,255,0.4);font-style:italic}
+
+.compare-rag{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.8rem}
+.compare-rag-card{padding:1rem 1.1rem;border-radius:8px;font-size:.82rem;line-height:1.55}
+.compare-rag-card.passive{background:rgba(149,151,166,0.1);border-left:3px solid var(--text-muted)}
+.compare-rag-card.agentic{background:var(--orange-glow);border-left:3px solid var(--orange)}
+.compare-rag-card h6{font-size:.72rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.35rem}
+.compare-rag-card.agentic h6{color:var(--orange)}
+.compare-rag-card p{font-size:.8rem;color:var(--text-secondary);line-height:1.55}
+@keyframes slideIn{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
+
+/* Quiz */
+.quiz-q{font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:1rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{padding:.85rem 1.1rem;background:var(--bg-light);border:1.5px solid var(--border);border-radius:9px;cursor:pointer;font-size:.85rem;transition:all .2s;text-align:left;font-family:inherit;color:var(--text-primary)}
+.quiz-opt:hover{border-color:var(--orange);background:#fff}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-light);color:#2E7D32}
+.quiz-opt.wrong{border-color:#E57373;background:#FFEBEE;color:#C62828}
+.quiz-feedback{margin-top:.8rem;padding:.85rem 1rem;border-radius:8px;font-size:.83rem;line-height:1.55;display:none}
+.quiz-feedback.show{display:block;animation:slideIn .3s ease}
+.quiz-feedback.right{background:var(--green-light);color:#2E7D32;border-left:3px solid var(--green)}
+.quiz-feedback.miss{background:#FFEBEE;color:#C62828;border-left:3px solid #E57373}
+
+.lesson-nav{margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.lesson-nav-left{font-size:.8rem;color:var(--text-muted)}
+.lesson-nav-right{display:flex;gap:.6rem}
+
+@media(max-width:768px){
+  .container{padding:1.5rem 1.1rem 3rem}
+  .topbar{padding:0 1.1rem;height:64px}
+  .topbar-logo{width:42px;height:42px}
+  .lesson-title{font-size:.95rem}
+  .lesson-block{padding:1.4rem}
+  .dual-grid,.takeaway,.kb-grid,.compare-rag{grid-template-columns:1fr}
+  .rag-flow{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="lesson-tag">Lesson 03</span>
+    <span class="lesson-title">Memory & Agentic RAG</span>
+  </div>
+  <div class="topbar-logo"><img src="logo.svg" alt="MokshPath"></div>
+</header>
+
+<div class="container">
+
+  <div class="hero-section">
+    <h1>Memory & <em>Agentic RAG</em></h1>
+    <p>Agents that forget every turn feel broken. Below, type the same conversation into two memory types side by side and watch them diverge — then see how RAG lets agents <em>look things up</em>, not just remember.</p>
+  </div>
+
+  <!-- BLOCK 1: Buffer vs Summary -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Concept 1 · Side by side</span>
+    <h2 class="block-title">Buffer memory vs Summary memory</h2>
+    <p class="block-sub">Both panels below share <em>the same conversation</em>. The left stores every message verbatim. The right compresses old turns into a summary once they pile up. Send a few messages and watch the token counts diverge.</p>
+
+    <div class="preset-row">
+      <span style="font-size:.7rem;color:var(--text-muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase;align-self:center">Try:</span>
+      <button class="preset-btn" onclick="sendPreset('Hi! My name is Priya and I work at a fintech startup in Bangalore.')">Intro message</button>
+      <button class="preset-btn" onclick="sendPreset('We are building a credit-scoring model for gig workers using alternative data.')">Project context</button>
+      <button class="preset-btn" onclick="sendPreset('Our team has 4 engineers, 1 data scientist, and we use Python + AWS.')">Team details</button>
+      <button class="preset-btn" onclick="sendPreset('What was my name again and what does my company do?')">Memory recall test</button>
+      <button class="preset-btn" onclick="resetChats()">↺ Reset both</button>
+    </div>
+
+    <div class="chat-input-row">
+      <input type="text" class="chat-input" id="chatInput" placeholder="Type a message — sent to both memories at once…" onkeydown="if(event.key==='Enter')sendBoth()">
+      <button class="btn btn-primary" onclick="sendBoth()">Send →</button>
+    </div>
+
+    <div class="dual-grid">
+      <!-- Buffer memory -->
+      <div class="mem-panel buffer">
+        <div class="mem-panel-header">
+          <h4><span class="badge">Buffer</span> ConversationBufferMemory</h4>
+          <p>Stores every message exactly as it was. The full transcript is sent to the LLM every turn.</p>
+        </div>
+        <div class="mem-content" id="bufferContent"><div class="empty">// Empty. Send a message to start.</div></div>
+        <div class="mem-stats">
+          <div class="mem-stat" id="bufferStatMsgs"><div class="stat-val">0</div><div class="stat-lbl">Messages</div></div>
+          <div class="mem-stat" id="bufferStatTokens"><div class="stat-val">0</div><div class="stat-lbl">~Tokens</div></div>
+        </div>
+      </div>
+      <!-- Summary memory -->
+      <div class="mem-panel summary">
+        <div class="mem-panel-header">
+          <h4><span class="badge">Summary</span> ConversationSummaryMemory</h4>
+          <p>Once memory hits a threshold, old messages get summarised into a paragraph. Newer messages stay verbatim.</p>
+        </div>
+        <div class="mem-content" id="summaryContent"><div class="empty">// Empty. Send a message to start.</div></div>
+        <div class="mem-stats">
+          <div class="mem-stat" id="summaryStatMsgs"><div class="stat-val">0</div><div class="stat-lbl">Messages</div></div>
+          <div class="mem-stat" id="summaryStatTokens"><div class="stat-val">0</div><div class="stat-lbl">~Tokens</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="takeaway">
+      <div class="takeaway-col buffer">
+        <h5><span class="ic">B</span> Buffer wins when…</h5>
+        <p>Conversation is short, you need exact wording later, debugging is critical. Cheap and lossless — until token bills explode.</p>
+      </div>
+      <div class="takeaway-col summary">
+        <h5><span class="ic">S</span> Summary wins when…</h5>
+        <p>Conversation is long-running, you only need the gist of older turns, you want to keep context window costs flat. Slight loss of detail.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK 2: Agentic RAG -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Concept 2 · Interactive flow</span>
+    <h2 class="block-title">Agentic RAG — retrieval as a tool</h2>
+    <p class="block-sub">Classic RAG: <em>always</em> retrieve, then answer. Agentic RAG: the agent <em>decides</em> whether and what to retrieve, can re-query, and can combine retrieval with other tools. Click <strong>Ask</strong> below to step through the flow.</p>
+
+    <div class="rag-stage">
+      <div class="rag-query">
+        <span class="rag-query-label">Question:</span>
+        <input type="text" class="rag-query-input" id="ragQuery" value="What's our company's refund policy for premium users?">
+        <button class="btn btn-primary" id="ragBtn" onclick="runRag()">Ask the agent ▶</button>
+      </div>
+
+      <div class="rag-flow">
+        <div class="rag-step" id="ragStep1"><span class="num">1</span><div class="label">Receive question</div><div class="sub">User asks</div></div>
+        <div class="rag-step" id="ragStep2"><span class="num">2</span><div class="label">Decide: retrieve?</div><div class="sub">Agent reasons</div></div>
+        <div class="rag-step" id="ragStep3"><span class="num">3</span><div class="label">Query vector DB</div><div class="sub">Embed + search</div></div>
+        <div class="rag-step" id="ragStep4"><span class="num">4</span><div class="label">Read docs</div><div class="sub">Top-k chunks</div></div>
+        <div class="rag-step" id="ragStep5"><span class="num">5</span><div class="label">Answer</div><div class="sub">Grounded reply</div></div>
+      </div>
+
+      <div style="margin-bottom:.7rem"><span style="font-size:.72rem;color:var(--text-muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase">Knowledge base (4 docs):</span></div>
+      <div class="kb-grid">
+        <div class="kb-card" id="kb0">
+          <div class="doc-tag">📄 doc_001 · refunds.md</div>
+          Premium users are eligible for a full refund within 30 days of purchase, no questions asked. Standard users have a 14-day refund window.
+        </div>
+        <div class="kb-card" id="kb1">
+          <div class="doc-tag">📄 doc_002 · pricing.md</div>
+          Premium plan: $29/month or $290/year (2 months free). Standard plan: $9/month. Free tier with 5 requests/day.
+        </div>
+        <div class="kb-card" id="kb2">
+          <div class="doc-tag">📄 doc_003 · features.md</div>
+          Premium includes priority support, advanced analytics, custom integrations, and unlimited API requests.
+        </div>
+        <div class="kb-card" id="kb3">
+          <div class="doc-tag">📄 doc_004 · onboarding.md</div>
+          New users go through a 5-minute onboarding flow. Premium users get a one-on-one setup call within 48 hours.
+        </div>
+      </div>
+
+      <div class="rag-trace" id="ragTrace"><span class="empty">// Press "Ask the agent" — the trace will stream here and matching docs will highlight above.</span></div>
+
+      <div class="compare-rag">
+        <div class="compare-rag-card passive">
+          <h6>Classic RAG</h6>
+          <p>Every question triggers a retrieval. Even "Hi 👋" hits the vector store. Wasteful, can pull irrelevant context that confuses the answer.</p>
+        </div>
+        <div class="compare-rag-card agentic">
+          <h6>Agentic RAG</h6>
+          <p>Agent first thinks "do I actually need to look this up?" — small talk gets answered directly, factual questions trigger retrieval, complex ones can trigger multiple targeted searches.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK 3: Quiz -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Quick check</span>
+    <h2 class="block-title">Test yourself</h2>
+
+    <div class="quiz-q">A customer-support agent has been chatting with the same user for 2 hours straight (150+ messages). The team notices LLM costs spiking. Which memory choice fixes this best, and why?</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="answerQuiz(this,false,'Buffer keeps every message verbatim — so the prompt sent to the LLM grows with every turn. That\'s exactly what\'s causing the cost spike. Buffer is best for short chats.')">Stay with ConversationBufferMemory — exact recall matters most.</button>
+      <button class="quiz-opt" onclick="answerQuiz(this,true,'Right. SummaryMemory compresses old turns into a short paragraph, keeping the prompt size roughly flat regardless of conversation length. You lose some verbatim detail, but costs stop climbing.')">Switch to SummaryMemory — it compresses old turns so prompt size stops growing.</button>
+      <button class="quiz-opt" onclick="answerQuiz(this,false,'Removing memory entirely would solve the cost problem but break the agent — the user would have to re-explain themselves every message.')">Remove memory entirely — the agent doesn\'t need it.</button>
+    </div>
+    <div class="quiz-feedback" id="quizFb"></div>
+  </div>
+
+  <!-- Nav -->
+  <div class="lesson-nav">
+    <div class="lesson-nav-left">Lesson 3 of 5 · ~8 min</div>
+    <div class="lesson-nav-right">
+      <a href="02-langchain-agents.html" class="btn btn-ghost">← Previous</a>
+      <a href="04-langgraph.html" class="btn btn-primary">Next: LangGraph →</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ===== Memory state ===== */
+const SUMMARY_THRESHOLD = 4;  // turns before summary kicks in
+let buffer = [];
+let summaryStore = {summary:'', recent:[]};
+
+function tokens(t){return Math.ceil(t.length/4);}
+
+function aiReplyFor(msg){
+  // Tiny canned reply generator
+  const ml = msg.toLowerCase();
+  if(/name|company|do/.test(ml) && /what|again/.test(ml)){
+    // recall test
+    if(buffer.some(m=>/priya/i.test(m.text))){
+      return "Your name is Priya and you work at a fintech startup in Bangalore building a credit-scoring model for gig workers.";
+    }
+    return "I'm not sure — you haven't told me yet!";
+  }
+  if(/hi|hello|hey/i.test(ml)) return "Hi there! Tell me more about what you're working on.";
+  if(/build|project|model|company|team|startup/.test(ml)) return "Got it — that's helpful context. What can I help you with?";
+  return "Understood. Anything else you want me to keep in mind?";
+}
+
+function sendPreset(t){
+  document.getElementById('chatInput').value = t;
+  sendBoth();
+}
+
+function sendBoth(){
+  const inp = document.getElementById('chatInput');
+  const text = inp.value.trim();
+  if(!text) return;
+  const reply = aiReplyFor(text);
+
+  // Buffer: append everything
+  buffer.push({role:'user',text});
+  buffer.push({role:'ai',text:reply});
+
+  // Summary: append to recent; if recent gets > threshold, compress
+  summaryStore.recent.push({role:'user',text});
+  summaryStore.recent.push({role:'ai',text:reply});
+  if(summaryStore.recent.length > SUMMARY_THRESHOLD*2){
+    // Move oldest pairs into summary
+    const toCompress = summaryStore.recent.splice(0, summaryStore.recent.length - SUMMARY_THRESHOLD*2);
+    summaryStore.summary = compress(summaryStore.summary, toCompress);
+  }
+
+  inp.value='';
+  renderBoth();
+}
+
+function compress(existing, msgs){
+  // Faux LLM summary: pull key facts
+  const all = msgs.map(m=>m.text).join(' ');
+  const facts = [];
+  const nameMatch = all.match(/my name is (\w+)/i); if(nameMatch) facts.push("User's name is "+nameMatch[1]);
+  if(/bangalore/i.test(all)) facts.push("based in Bangalore");
+  if(/fintech/i.test(all)) facts.push("works at a fintech startup");
+  if(/credit.scoring|credit score/i.test(all)) facts.push("building credit-scoring model");
+  if(/gig worker/i.test(all)) facts.push("targeting gig workers");
+  if(/python|aws/i.test(all)) facts.push("stack: Python + AWS");
+  if(/(\d+) (engineer|data scientist)/i.test(all)) facts.push("team has "+all.match(/\d+ engineer/i)?.[0]+", "+(all.match(/\d+ data scientist/i)?.[0]||''));
+  let summary = facts.length ? facts.join('; ') : 'Earlier conversation discussed setup and project details.';
+  return existing ? existing+' '+summary : summary;
+}
+
+function renderBoth(){
+  // Buffer
+  const bc = document.getElementById('bufferContent');
+  if(buffer.length===0){bc.innerHTML='<div class="empty">// Empty. Send a message to start.</div>';}
+  else {
+    bc.innerHTML = buffer.map(m =>
+      m.role==='user' ? `<div class="user-msg">user: ${escapeHtml(m.text)}</div>` : `<div class="ai-msg">ai: ${escapeHtml(m.text)}</div>`
+    ).join('');
+  }
+  bc.scrollTop = bc.scrollHeight;
+  document.querySelector('#bufferStatMsgs .stat-val').textContent = buffer.length;
+  const bufTok = buffer.reduce((a,m)=>a+tokens(m.text),0);
+  document.querySelector('#bufferStatTokens .stat-val').textContent = bufTok;
+  document.getElementById('bufferStatTokens').classList.toggle('warn', bufTok>250);
+
+  // Summary
+  const sc = document.getElementById('summaryContent');
+  if(summaryStore.summary===''&&summaryStore.recent.length===0){
+    sc.innerHTML='<div class="empty">// Empty. Send a message to start.</div>';
+  } else {
+    let html = '';
+    if(summaryStore.summary){
+      html += `<div class="summary-line">[summary] ${escapeHtml(summaryStore.summary)}</div>`;
+    }
+    html += summaryStore.recent.map(m=>
+      m.role==='user' ? `<div class="user-msg">user: ${escapeHtml(m.text)}</div>` : `<div class="ai-msg">ai: ${escapeHtml(m.text)}</div>`
+    ).join('');
+    sc.innerHTML = html;
+  }
+  sc.scrollTop = sc.scrollHeight;
+  const sumTotalMsgs = summaryStore.recent.length + (summaryStore.summary?1:0);
+  document.querySelector('#summaryStatMsgs .stat-val').textContent = sumTotalMsgs;
+  const sumTok = summaryStore.recent.reduce((a,m)=>a+tokens(m.text),0) + tokens(summaryStore.summary);
+  document.querySelector('#summaryStatTokens .stat-val').textContent = sumTok;
+  document.getElementById('summaryStatTokens').classList.toggle('ok', sumTok<bufTok && buffer.length>4);
+}
+
+function resetChats(){
+  buffer=[];summaryStore={summary:'',recent:[]};renderBoth();
+}
+
+/* ===== RAG ===== */
+const DOCS = [
+  {id:0,text:"Premium users are eligible for a full refund within 30 days of purchase, no questions asked. Standard users have a 14-day refund window.",keywords:['refund','premium','30 days','money back','return']},
+  {id:1,text:"Premium plan: $29/month or $290/year (2 months free). Standard plan: $9/month. Free tier with 5 requests/day.",keywords:['price','cost','plan','pricing','$','dollars']},
+  {id:2,text:"Premium includes priority support, advanced analytics, custom integrations, and unlimited API requests.",keywords:['feature','premium','support','analytics','api','include']},
+  {id:3,text:"New users go through a 5-minute onboarding flow. Premium users get a one-on-one setup call within 48 hours.",keywords:['onboard','setup','new user','start','call','signup']}
+];
+
+function retrieve(q){
+  const ql = q.toLowerCase();
+  const scored = DOCS.map(d=>{
+    let s=0;
+    d.keywords.forEach(k=>{if(ql.includes(k.toLowerCase())) s+=1;});
+    // also score on word overlap
+    ql.split(/\W+/).forEach(w=>{if(w.length>3 && d.text.toLowerCase().includes(w)) s+=.3;});
+    return {...d,score:s};
+  });
+  scored.sort((a,b)=>b.score-a.score);
+  return scored.filter(d=>d.score>0).slice(0,2);
+}
+
+async function runRag(){
+  const q = document.getElementById('ragQuery').value.trim();
+  if(!q) return;
+  const btn = document.getElementById('ragBtn');
+  btn.disabled=true;btn.textContent='Running…';
+
+  // Reset visual state
+  [1,2,3,4,5].forEach(i=>document.getElementById('ragStep'+i).classList.remove('lit'));
+  document.querySelectorAll('.kb-card').forEach(c=>c.classList.remove('retrieved'));
+  const trace = document.getElementById('ragTrace'); trace.innerHTML='';
+
+  // 1: receive
+  document.getElementById('ragStep1').classList.add('lit');
+  addRagLine('think','Input',q);
+  await delay(550);
+
+  // 2: decide
+  document.getElementById('ragStep2').classList.add('lit');
+  const smallTalk = /^(hi|hello|hey|thanks|bye|good morning)\W*$/i.test(q);
+  if(smallTalk){
+    addRagLine('think','Thought','Just small talk — no retrieval needed.');
+    await delay(450);
+    document.getElementById('ragStep5').classList.add('lit');
+    addRagLine('ans','Answer','Hi! What can I help you with?');
+    btn.disabled=false;btn.textContent='Ask the agent ▶';
+    return;
+  }
+  addRagLine('think','Thought','This is a factual question about company policy. I should retrieve from the knowledge base.');
+  await delay(600);
+
+  // 3: query
+  document.getElementById('ragStep3').classList.add('lit');
+  addRagLine('tool','Action','vector_search(query="'+q+'", k=2)');
+  await delay(650);
+
+  // 4: read
+  const hits = retrieve(q);
+  if(hits.length===0){
+    addRagLine('think','Thought','No relevant docs found. I\'ll say so honestly.');
+    await delay(450);
+    document.getElementById('ragStep5').classList.add('lit');
+    addRagLine('ans','Answer','I don\'t have information on that in our knowledge base.');
+    btn.disabled=false;btn.textContent='Ask the agent ▶';
+    return;
+  }
+  hits.forEach(h=>document.getElementById('kb'+h.id).classList.add('retrieved'));
+  document.getElementById('ragStep4').classList.add('lit');
+  addRagLine('docs','Retrieved',`${hits.length} chunk(s): ${hits.map(h=>'doc_00'+(h.id+1)).join(', ')}`);
+  await delay(700);
+
+  // 5: answer
+  document.getElementById('ragStep5').classList.add('lit');
+  const grounded = synthesize(q, hits);
+  addRagLine('ans','Answer',grounded);
+
+  btn.disabled=false;btn.textContent='Ask the agent ▶';
+}
+
+function synthesize(q, hits){
+  // pick the top hit text mostly
+  return hits.map(h=>h.text).join(' ');
+}
+
+function addRagLine(cls,tag,text){
+  const t=document.getElementById('ragTrace');
+  if(t.querySelector('.empty')) t.innerHTML='';
+  const d=document.createElement('div');
+  d.className='line '+cls;
+  d.innerHTML='<span class="tag">'+tag+'</span>'+escapeHtml(text);
+  t.appendChild(d);t.scrollTop=t.scrollHeight;
+}
+function delay(ms){return new Promise(r=>setTimeout(r,ms));}
+function escapeHtml(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+/* ===== Quiz ===== */
+function answerQuiz(btn,correct,msg){
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.disabled=true;b.style.cursor='default'});
+  btn.classList.add(correct?'correct':'wrong');
+  const fb = document.getElementById('quizFb');
+  fb.className='quiz-feedback show '+(correct?'right':'miss');
+  fb.innerHTML=(correct?'✓ ':'✗ ')+msg+(correct?'':' <a href="javascript:resetQuiz()" style="color:inherit;font-weight:600;text-decoration:underline">Try again</a>');
+}
+function resetQuiz(){
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.disabled=false;b.style.cursor='pointer';b.classList.remove('correct','wrong')});
+  document.getElementById('quizFb').classList.remove('show');
+}
+
+window.addEventListener('DOMContentLoaded',renderBoth);
+</script>
+
+</body>
+</html>

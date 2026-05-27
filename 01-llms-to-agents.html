@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>From LLMs to Agents · MokshPath Interactive Lesson</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px;
+  --think:#E87A2E;--act:#4285F4;--observe:#4CAF50;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;min-height:100vh}
+
+/* Top bar */
+.topbar{background:var(--bg-card);border-bottom:1px solid var(--border);padding:0 2rem;height:72px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:1rem}
+.lesson-tag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--orange);background:var(--orange-glow);padding:.35rem .75rem;border-radius:50px}
+.lesson-title{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--navy)}
+.topbar-logo{width:54px;height:54px}
+.topbar-logo svg,.topbar-logo img{width:100%;height:100%;object-fit:contain}
+
+/* Layout */
+.container{max-width:1100px;margin:0 auto;padding:2.5rem 2rem 4rem}
+.hero-section{text-align:center;margin-bottom:3rem}
+.hero-section h1{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);color:var(--navy);line-height:1.2;margin-bottom:.7rem}
+.hero-section h1 em{font-style:normal;color:var(--orange)}
+.hero-section p{font-size:1rem;color:var(--text-secondary);line-height:1.6;max-width:580px;margin:0 auto}
+
+/* Section */
+.lesson-block{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;margin-bottom:1.8rem;box-shadow:var(--shadow-sm)}
+.block-label{display:inline-flex;align-items:center;gap:.4rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+.block-label .dot{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.block-title{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--navy);margin-bottom:.4rem}
+.block-sub{font-size:.9rem;color:var(--text-secondary);line-height:1.6;margin-bottom:1.5rem}
+
+/* Toggle: chain vs agent */
+.toggle-row{display:flex;gap:.5rem;background:var(--bg-light);padding:.4rem;border-radius:10px;margin-bottom:1.5rem;width:fit-content}
+.toggle-btn{padding:.6rem 1.4rem;border:none;background:transparent;font-family:inherit;font-size:.85rem;font-weight:600;color:var(--text-secondary);cursor:pointer;border-radius:7px;transition:all .25s}
+.toggle-btn.active{background:var(--bg-card);color:var(--orange);box-shadow:var(--shadow-sm)}
+
+/* Comparison cards */
+.compare-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1rem}
+.compare-card{background:var(--bg-light);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:1.3rem;transition:all .3s}
+.compare-card.highlight{border-color:var(--orange);background:#fff;box-shadow:var(--shadow-md);transform:translateY(-3px)}
+.compare-card h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.4rem}
+.compare-card .pill{display:inline-block;font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:.2rem .55rem;border-radius:50px;margin-bottom:.7rem}
+.compare-card.chain .pill{background:rgba(149,151,166,0.15);color:var(--text-muted)}
+.compare-card.agent .pill{background:var(--orange-glow);color:var(--orange)}
+.compare-card ul{list-style:none;padding:0}
+.compare-card li{font-size:.82rem;color:var(--text-secondary);padding:.3rem 0 .3rem 1.3rem;position:relative;line-height:1.5}
+.compare-card li::before{content:'→';position:absolute;left:0;color:var(--orange);font-weight:700}
+.compare-card.chain li::before{content:'•';color:var(--text-muted)}
+
+/* Flow diagram (Chain vs Agent) */
+.flow-stage{padding:1.5rem;background:var(--bg-light);border-radius:var(--radius-sm);margin-bottom:1.2rem}
+.flow-chain{display:flex;align-items:center;justify-content:center;gap:.6rem;flex-wrap:wrap}
+.flow-node{padding:.7rem 1rem;background:var(--bg-card);border:2px solid var(--border);border-radius:10px;font-size:.78rem;font-weight:600;color:var(--navy);min-width:90px;text-align:center;transition:all .3s}
+.flow-node.active{border-color:var(--orange);background:#fff;box-shadow:0 4px 12px rgba(232,122,46,0.2);color:var(--orange)}
+.flow-arrow{color:var(--text-muted);font-size:1.2rem}
+.flow-agent-loop{display:flex;align-items:center;justify-content:center;position:relative;height:240px}
+.loop-svg{width:100%;max-width:420px;height:100%}
+
+/* ReAct simulator */
+.scenario-bar{display:flex;align-items:center;gap:.8rem;padding:1rem 1.2rem;background:var(--navy-dark);color:#fff;border-radius:var(--radius-sm);margin-bottom:1.3rem;flex-wrap:wrap}
+.scenario-bar .scenario-label{font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange-light);white-space:nowrap}
+.scenario-select{flex:1;min-width:200px;padding:.55rem .8rem;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;color:#fff;font-family:inherit;font-size:.85rem;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' stroke='%23E87A2E' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .8rem center;padding-right:2.2rem}
+.scenario-select option{background:var(--navy-dark);color:#fff}
+
+.react-loop{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-bottom:1.2rem}
+.loop-step{background:var(--bg-light);border:2px solid var(--border);border-radius:var(--radius-sm);padding:1rem;position:relative;transition:all .35s cubic-bezier(.25,.46,.45,.94);opacity:.45}
+.loop-step.active{opacity:1;transform:translateY(-4px);box-shadow:var(--shadow-md)}
+.loop-step.think.active{border-color:var(--think);background:#FFF6EE}
+.loop-step.act.active{border-color:var(--act);background:#EEF4FE}
+.loop-step.observe.active{border-color:var(--observe);background:#EEFBF0}
+.loop-step-icon{width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;margin-bottom:.5rem;font-weight:700;font-family:'DM Serif Display',serif;font-size:1rem;color:#fff}
+.loop-step.think .loop-step-icon{background:var(--think)}
+.loop-step.act .loop-step-icon{background:var(--act)}
+.loop-step.observe .loop-step-icon{background:var(--observe)}
+.loop-step h5{font-size:.95rem;font-weight:700;color:var(--navy);margin-bottom:.25rem}
+.loop-step .step-name{font-size:.7rem;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text-muted);margin-bottom:.5rem}
+.loop-step p{font-size:.8rem;color:var(--text-secondary);line-height:1.55;min-height:3em}
+
+/* Trace log */
+.trace-log{background:var(--navy-dark);color:#E8E8F0;border-radius:var(--radius-sm);padding:1.2rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.7;max-height:280px;overflow-y:auto;margin-bottom:1rem}
+.trace-line{padding:.4rem .6rem;border-radius:5px;margin-bottom:.3rem;animation:slideIn .35s ease;border-left:3px solid transparent}
+.trace-line.think{border-left-color:var(--think);background:rgba(232,122,46,0.08)}
+.trace-line.act{border-left-color:var(--act);background:rgba(66,133,244,0.08)}
+.trace-line.observe{border-left-color:var(--observe);background:rgba(76,175,80,0.08)}
+.trace-line.final{border-left-color:#fff;background:rgba(255,255,255,0.08);font-weight:600}
+.trace-tag{display:inline-block;font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-right:.55rem;padding:.1rem .4rem;border-radius:4px}
+.trace-line.think .trace-tag{background:var(--think);color:#fff}
+.trace-line.act .trace-tag{background:var(--act);color:#fff}
+.trace-line.observe .trace-tag{background:var(--observe);color:#fff}
+.trace-line.final .trace-tag{background:#fff;color:var(--navy)}
+@keyframes slideIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:translateX(0)}}
+
+/* Controls */
+.controls{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:1rem}
+.controls-left{display:flex;gap:.6rem;flex-wrap:wrap}
+.btn{padding:.65rem 1.3rem;border:none;border-radius:9px;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-primary{background:var(--orange);color:#fff}.btn-primary:hover{background:var(--orange-dark);transform:translateY(-1px);box-shadow:0 4px 14px rgba(232,122,46,0.3)}
+.btn-primary:disabled{background:var(--text-muted);cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text-secondary)}.btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
+.iter-badge{font-size:.78rem;color:var(--text-secondary);font-weight:600}
+.iter-badge span{color:var(--orange);font-weight:700}
+
+/* Why agents */
+.why-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:1.2rem}
+.why-card{background:var(--bg-light);border:1px solid var(--border);border-radius:var(--radius-sm);padding:1.2rem;cursor:pointer;transition:all .3s;text-align:left}
+.why-card:hover{border-color:var(--orange);background:#fff;box-shadow:var(--shadow-md);transform:translateY(-3px)}
+.why-card .why-icon{width:38px;height:38px;border-radius:9px;background:var(--orange-glow);color:var(--orange);display:flex;align-items:center;justify-content:center;margin-bottom:.7rem;font-family:'DM Serif Display',serif;font-size:1.1rem;font-weight:700}
+.why-card h5{font-size:.92rem;font-weight:700;color:var(--navy);margin-bottom:.3rem;font-family:'DM Serif Display',serif}
+.why-card p{font-size:.78rem;color:var(--text-secondary);line-height:1.55}
+.why-card.selected{border-color:var(--orange);background:#fff;box-shadow:var(--shadow-md)}
+.why-detail{margin-top:1.2rem;padding:1.2rem;background:var(--navy-dark);color:#fff;border-radius:var(--radius-sm);display:none}
+.why-detail.show{display:block;animation:slideIn .35s ease}
+.why-detail h5{color:var(--orange-light);font-size:.95rem;margin-bottom:.4rem;font-family:'DM Serif Display',serif}
+.why-detail p{font-size:.85rem;line-height:1.6;color:rgba(255,255,255,0.85)}
+.why-detail .example{margin-top:.7rem;font-family:'JetBrains Mono',monospace;font-size:.75rem;color:var(--orange-light);background:rgba(255,255,255,0.05);padding:.6rem .8rem;border-radius:6px;border-left:2px solid var(--orange)}
+
+/* Quiz */
+.quiz-q{font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:1rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{padding:.85rem 1.1rem;background:var(--bg-light);border:1.5px solid var(--border);border-radius:9px;cursor:pointer;font-size:.85rem;transition:all .2s;text-align:left;font-family:inherit;color:var(--text-primary)}
+.quiz-opt:hover{border-color:var(--orange);background:#fff}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-light);color:#2E7D32}
+.quiz-opt.wrong{border-color:#E57373;background:#FFEBEE;color:#C62828}
+.quiz-feedback{margin-top:.8rem;padding:.85rem 1rem;border-radius:8px;font-size:.83rem;line-height:1.55;display:none}
+.quiz-feedback.show{display:block;animation:slideIn .3s ease}
+.quiz-feedback.right{background:var(--green-light);color:#2E7D32;border-left:3px solid var(--green)}
+.quiz-feedback.miss{background:#FFEBEE;color:#C62828;border-left:3px solid #E57373}
+
+/* Nav footer */
+.lesson-nav{margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.lesson-nav-left{font-size:.8rem;color:var(--text-muted)}
+.lesson-nav-right{display:flex;gap:.6rem}
+
+@media(max-width:768px){
+  .container{padding:1.5rem 1.1rem 3rem}
+  .topbar{padding:0 1.1rem;height:64px}
+  .topbar-logo{width:42px;height:42px}
+  .lesson-title{font-size:.95rem}
+  .compare-grid{grid-template-columns:1fr}
+  .react-loop{grid-template-columns:1fr}
+  .why-grid{grid-template-columns:1fr}
+  .lesson-block{padding:1.4rem}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="lesson-tag">Lesson 01</span>
+    <span class="lesson-title">From LLMs to Agents</span>
+  </div>
+  <div class="topbar-logo"><img src="logo.svg" alt="MokshPath"></div>
+</header>
+
+<div class="container">
+
+  <div class="hero-section">
+    <h1>From LLMs to <em>Agents</em></h1>
+    <p>An LLM answers <em>once</em>. An agent thinks, acts, observes, and <em>loops</em>. Play through each idea below — by the end, the ReAct pattern will feel obvious.</p>
+  </div>
+
+  <!-- BLOCK 1: Chain vs Agent flow -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Concept 1</span>
+    <h2 class="block-title">Chain vs. Agent — what's the difference?</h2>
+    <p class="block-sub">A <strong>chain</strong> is a fixed pipeline: step 1 → step 2 → step 3, every time. An <strong>agent</strong> decides what to do next at every step. Toggle to see how each handles the same task.</p>
+
+    <div class="toggle-row">
+      <button class="toggle-btn active" onclick="switchMode('chain')">📐 Chain (fixed)</button>
+      <button class="toggle-btn" onclick="switchMode('agent')">🤖 Agent (decides)</button>
+    </div>
+
+    <div class="flow-stage" id="flowStage">
+      <!-- Filled by JS -->
+    </div>
+
+    <div class="compare-grid">
+      <div class="compare-card chain" id="cardChain">
+        <span class="pill">Chain</span>
+        <h4>Predictable pipeline</h4>
+        <ul>
+          <li>Steps are hard-coded in order</li>
+          <li>Same path every time</li>
+          <li>Cheap, fast, easy to debug</li>
+          <li>Breaks on anything unexpected</li>
+        </ul>
+      </div>
+      <div class="compare-card agent" id="cardAgent">
+        <span class="pill">Agent</span>
+        <h4>Reasoning + tools in a loop</h4>
+        <ul>
+          <li>LLM picks the next action</li>
+          <li>Path changes per question</li>
+          <li>Can recover from errors mid-task</li>
+          <li>Handles open-ended problems</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK 2: ReAct loop simulator -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Concept 2 · Interactive</span>
+    <h2 class="block-title">The ReAct loop — Reason + Act + Observe</h2>
+    <p class="block-sub">Pick a question, then press <strong>Step</strong> to watch the agent <em>Think → Act → Observe</em> over and over until it has the answer. Notice how each <em>Observation</em> changes what the agent thinks next.</p>
+
+    <div class="scenario-bar">
+      <span class="scenario-label">Try a question:</span>
+      <select class="scenario-select" id="scenarioSelect" onchange="loadScenario()">
+        <option value="0">What's the weather where the CEO of OpenAI was born?</option>
+        <option value="1">Who won the 2024 Nobel Prize in Physics and how old were they?</option>
+        <option value="2">Convert 350 USD to INR, then round it up to the nearest 1000.</option>
+      </select>
+    </div>
+
+    <div class="react-loop">
+      <div class="loop-step think" id="stepThink">
+        <div class="loop-step-icon">T</div>
+        <div class="step-name">Thought</div>
+        <h5>Reason</h5>
+        <p id="thinkText">Press <strong>Step</strong> to start. The agent will reason about what to do first.</p>
+      </div>
+      <div class="loop-step act" id="stepAct">
+        <div class="loop-step-icon">A</div>
+        <div class="step-name">Action</div>
+        <h5>Use a tool</h5>
+        <p id="actText">After thinking, the agent picks a tool (search, calculator, etc.) and calls it.</p>
+      </div>
+      <div class="loop-step observe" id="stepObserve">
+        <div class="loop-step-icon">O</div>
+        <div class="step-name">Observation</div>
+        <h5>Read the result</h5>
+        <p id="observeText">The tool returns a result. The agent reads it and decides what to do next.</p>
+      </div>
+    </div>
+
+    <div class="trace-log" id="traceLog">
+      <div style="color:var(--text-muted);font-style:italic">// Trace will appear here. Each step adds one line.</div>
+    </div>
+
+    <div class="controls">
+      <div class="controls-left">
+        <button class="btn btn-primary" id="stepBtn" onclick="stepReact()">Step ▶</button>
+        <button class="btn btn-ghost" onclick="resetReact()">Reset</button>
+      </div>
+      <div class="iter-badge">Iteration: <span id="iterCount">0</span> / <span id="iterMax">—</span></div>
+    </div>
+  </div>
+
+  <!-- BLOCK 3: Why complex tasks need agents -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Concept 3</span>
+    <h2 class="block-title">Why complex tasks <em>need</em> agents</h2>
+    <p class="block-sub">Click each card to see a real task an LLM alone can't solve well, and why a looping agent fixes it.</p>
+
+    <div class="why-grid">
+      <button class="why-card" onclick="showWhy(0)">
+        <div class="why-icon">①</div>
+        <h5>Live data needed</h5>
+        <p>Stock prices, today's weather, news. The LLM's training is frozen in the past.</p>
+      </button>
+      <button class="why-card" onclick="showWhy(1)">
+        <div class="why-icon">②</div>
+        <h5>Multi-step reasoning</h5>
+        <p>"Email my team the sales summary." One prompt, many sub-decisions.</p>
+      </button>
+      <button class="why-card" onclick="showWhy(2)">
+        <div class="why-icon">③</div>
+        <h5>Error recovery</h5>
+        <p>If a search returns nothing, retry with a better query — without a human nudging.</p>
+      </button>
+    </div>
+
+    <div class="why-detail" id="whyDetail"></div>
+  </div>
+
+  <!-- BLOCK 4: Quick check -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Quick check</span>
+    <h2 class="block-title">Test yourself</h2>
+    <p class="block-sub">A single question to lock in the idea.</p>
+
+    <div class="quiz-q">A user asks: <em>"Book me the cheapest flight from Mumbai to Bangalore next Friday and add it to my calendar."</em><br>Is this better solved by a chain or an agent — and why?</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="answerQuiz(this,false,'A chain runs a fixed pipeline. This task needs the system to *decide* — which dates count as &quot;next Friday&quot;, which airlines to check, what to do if no flights are available, then call the calendar API. That decision-making lives in an agent.')">Chain — flight booking is a fixed pipeline.</button>
+      <button class="quiz-opt" onclick="answerQuiz(this,true,'Right. The task has branching: pick dates, search flights, compare prices, handle &quot;sold out&quot; cases, *then* call the calendar tool. An agent reasons at each step and picks the next tool — exactly the ReAct loop.')">Agent — the system must decide between tools (search, compare, calendar) and recover if a step fails.</button>
+      <button class="quiz-opt" onclick="answerQuiz(this,false,'An LLM alone can&apos;t book real flights or add real calendar events — it has no tools. It can only describe what it *would* do.')">A plain LLM — it just needs a longer prompt.</button>
+    </div>
+    <div class="quiz-feedback" id="quizFb"></div>
+  </div>
+
+  <!-- Nav -->
+  <div class="lesson-nav">
+    <div class="lesson-nav-left">Lesson 1 of 5 · ~6 min</div>
+    <div class="lesson-nav-right">
+      <button class="btn btn-ghost" onclick="window.print()">Print</button>
+      <a href="02-langchain-agents.html" class="btn btn-primary">Next: LangChain Agents →</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ========= CHAIN vs AGENT TOGGLE ========= */
+function switchMode(mode){
+  document.querySelectorAll('.toggle-btn').forEach(b=>b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  const stage=document.getElementById('flowStage');
+  const cardChain=document.getElementById('cardChain');
+  const cardAgent=document.getElementById('cardAgent');
+  if(mode==='chain'){
+    cardChain.classList.add('highlight');cardAgent.classList.remove('highlight');
+    stage.innerHTML=`
+      <div style="font-size:.78rem;color:var(--text-muted);text-align:center;margin-bottom:.9rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase">Same path, every time</div>
+      <div class="flow-chain" id="chainFlow">
+        <div class="flow-node" data-i="0">Input</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node" data-i="1">Prompt</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node" data-i="2">LLM</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node" data-i="3">Parse</div>
+        <span class="flow-arrow">→</span>
+        <div class="flow-node" data-i="4">Output</div>
+      </div>`;
+    animateChain();
+  } else {
+    cardAgent.classList.add('highlight');cardChain.classList.remove('highlight');
+    stage.innerHTML=`
+      <div style="font-size:.78rem;color:var(--text-muted);text-align:center;margin-bottom:.4rem;font-weight:600;letter-spacing:.05em;text-transform:uppercase">Loop until done</div>
+      <div class="flow-agent-loop">
+        <svg class="loop-svg" viewBox="0 0 420 240" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M0,0 L10,5 L0,10 Z" fill="#9597A6"/>
+            </marker>
+          </defs>
+          <!-- Triangle loop: Think top, Act bottom-right, Observe bottom-left -->
+          <circle cx="210" cy="50" r="38" fill="#FFF6EE" stroke="#E87A2E" stroke-width="2.5"/>
+          <text x="210" y="48" text-anchor="middle" font-family="DM Serif Display" font-size="14" fill="#2B2D42">Think</text>
+          <text x="210" y="62" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="9" fill="#6B6D7B">Reason</text>
+
+          <circle cx="330" cy="180" r="38" fill="#EEF4FE" stroke="#4285F4" stroke-width="2.5"/>
+          <text x="330" y="178" text-anchor="middle" font-family="DM Serif Display" font-size="14" fill="#2B2D42">Act</text>
+          <text x="330" y="192" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="9" fill="#6B6D7B">Use tool</text>
+
+          <circle cx="90" cy="180" r="38" fill="#EEFBF0" stroke="#4CAF50" stroke-width="2.5"/>
+          <text x="90" y="178" text-anchor="middle" font-family="DM Serif Display" font-size="14" fill="#2B2D42">Observe</text>
+          <text x="90" y="192" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="9" fill="#6B6D7B">Read result</text>
+
+          <!-- Arrows -->
+          <path d="M242,75 Q295,110 305,148" stroke="#9597A6" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+          <path d="M290,195 Q210,225 130,195" stroke="#9597A6" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+          <path d="M115,148 Q150,105 178,75" stroke="#9597A6" stroke-width="1.8" fill="none" marker-end="url(#arrow)"/>
+
+          <!-- Exit arrow -->
+          <text x="210" y="218" text-anchor="middle" font-family="Plus Jakarta Sans" font-size="10" fill="#9597A6" font-style="italic">repeat until done → final answer</text>
+        </svg>
+      </div>`;
+  }
+}
+function animateChain(){
+  const nodes=document.querySelectorAll('#chainFlow .flow-node');
+  let i=0;
+  const t=setInterval(()=>{
+    nodes.forEach(n=>n.classList.remove('active'));
+    if(i<nodes.length){nodes[i].classList.add('active');i++;} else {clearInterval(t);setTimeout(()=>nodes.forEach(n=>n.classList.remove('active')),700);}
+  },480);
+}
+// Auto-trigger
+window.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('cardChain').classList.add('highlight');
+  document.querySelector('.toggle-btn.active').click();
+});
+
+/* ========= ReAct SIMULATOR ========= */
+const SCENARIOS = [
+  {
+    question: "What's the weather where the CEO of OpenAI was born?",
+    steps: [
+      {think:"I need to find who the CEO of OpenAI is.",act:"search('CEO of OpenAI')",observe:"Sam Altman is the CEO of OpenAI."},
+      {think:"Now I need Sam Altman's birthplace.",act:"search('Sam Altman birthplace')",observe:"Sam Altman was born in Chicago, Illinois."},
+      {think:"I have the city. Now look up current weather in Chicago.",act:"weather('Chicago, IL')",observe:"Chicago: 18°C, partly cloudy."},
+      {think:"I have everything. I'll combine into a final answer.",act:"final_answer()",observe:"It's currently 18°C and partly cloudy in Chicago, Illinois — Sam Altman's birthplace."}
+    ]
+  },
+  {
+    question: "Who won the 2024 Nobel Prize in Physics and how old were they?",
+    steps: [
+      {think:"Step 1: Find the 2024 Physics Nobel laureates.",act:"search('2024 Nobel Prize Physics winners')",observe:"John Hopfield and Geoffrey Hinton won the 2024 Physics Nobel for ML foundations."},
+      {think:"Now I need each person's birth year to compute age in 2024.",act:"search('John Hopfield birth year')",observe:"John Hopfield was born in 1933."},
+      {think:"And Geoffrey Hinton's birth year.",act:"search('Geoffrey Hinton birth year')",observe:"Geoffrey Hinton was born in 1947."},
+      {think:"Compute ages: 2024 − 1933 = 91, 2024 − 1947 = 77.",act:"calculator('2024-1933, 2024-1947')",observe:"91 and 77."},
+      {think:"All info gathered. Compose final answer.",act:"final_answer()",observe:"John Hopfield (91) and Geoffrey Hinton (77) shared the 2024 Physics Nobel."}
+    ]
+  },
+  {
+    question: "Convert 350 USD to INR, then round it up to the nearest 1000.",
+    steps: [
+      {think:"First fetch the live USD→INR rate.",act:"search('USD to INR exchange rate today')",observe:"1 USD ≈ ₹83.5 today."},
+      {think:"Multiply: 350 × 83.5.",act:"calculator('350 * 83.5')",observe:"29,225"},
+      {think:"Now round 29225 up to the nearest 1000.",act:"calculator('ceil(29225/1000)*1000')",observe:"30,000"},
+      {think:"Done — return the final value.",act:"final_answer()",observe:"₹30,000 (rounded up to nearest 1000)."}
+    ]
+  }
+];
+
+let currentScenario = 0;
+let currentStep = 0;
+
+function loadScenario(){
+  currentScenario = parseInt(document.getElementById('scenarioSelect').value);
+  resetReact();
+}
+
+function resetReact(){
+  currentStep = 0;
+  document.getElementById('thinkText').innerHTML='Press <strong>Step</strong> to start. The agent will reason about what to do first.';
+  document.getElementById('actText').innerHTML='After thinking, the agent picks a tool (search, calculator, etc.) and calls it.';
+  document.getElementById('observeText').innerHTML='The tool returns a result. The agent reads it and decides what to do next.';
+  ['stepThink','stepAct','stepObserve'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  document.getElementById('traceLog').innerHTML='<div style="color:var(--text-muted);font-style:italic">// Trace started. Question: '+escapeHtml(SCENARIOS[currentScenario].question)+'</div>';
+  document.getElementById('iterCount').textContent='0';
+  document.getElementById('iterMax').textContent=SCENARIOS[currentScenario].steps.length;
+  document.getElementById('stepBtn').disabled=false;
+  document.getElementById('stepBtn').innerHTML='Step ▶';
+}
+
+function stepReact(){
+  const scenario = SCENARIOS[currentScenario];
+  if(currentStep >= scenario.steps.length){return;}
+  const step = scenario.steps[currentStep];
+  const isFinal = currentStep === scenario.steps.length-1;
+
+  // Animate the 3 cards in sequence
+  ['stepThink','stepAct','stepObserve'].forEach(id=>document.getElementById(id).classList.remove('active'));
+  setTimeout(()=>{
+    document.getElementById('stepThink').classList.add('active');
+    document.getElementById('thinkText').textContent = step.think;
+    addTrace('think','Thought',step.think);
+  },80);
+  setTimeout(()=>{
+    document.getElementById('stepAct').classList.add('active');
+    document.getElementById('actText').innerHTML = '<code style="font-family:JetBrains Mono,monospace;background:rgba(66,133,244,0.1);padding:.15rem .4rem;border-radius:4px;font-size:.78rem">'+escapeHtml(step.act)+'</code>';
+    addTrace('act','Action',step.act);
+  },700);
+  setTimeout(()=>{
+    document.getElementById('stepObserve').classList.add('active');
+    document.getElementById('observeText').textContent = step.observe;
+    if(isFinal){
+      addTrace('final','Final answer',step.observe);
+    } else {
+      addTrace('observe','Observation',step.observe);
+    }
+  },1300);
+
+  currentStep++;
+  document.getElementById('iterCount').textContent = currentStep;
+  if(currentStep >= scenario.steps.length){
+    setTimeout(()=>{
+      document.getElementById('stepBtn').disabled=true;
+      document.getElementById('stepBtn').innerHTML='✓ Done';
+    },1400);
+  }
+}
+
+function addTrace(cls,tag,text){
+  const log = document.getElementById('traceLog');
+  const placeholder = log.querySelector('div[style*="italic"]');
+  if(placeholder && log.children.length===1) log.innerHTML='';
+  const line = document.createElement('div');
+  line.className='trace-line '+cls;
+  line.innerHTML='<span class="trace-tag">'+tag+'</span>'+escapeHtml(text);
+  log.appendChild(line);
+  log.scrollTop = log.scrollHeight;
+}
+
+function escapeHtml(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+// init
+window.addEventListener('DOMContentLoaded',()=>{
+  document.getElementById('iterMax').textContent=SCENARIOS[0].steps.length;
+});
+
+/* ========= WHY AGENTS ========= */
+const WHY = [
+  {title:"Live data needed",body:"LLMs don't know what happened after their training cutoff. Without tools they make up answers or refuse. An agent calls a search API, gets the fresh fact, and uses it.",example:"User: \"What's the BTC price right now?\"  →  Agent calls market_api()  →  Returns live number."},
+  {title:"Multi-step reasoning",body:"One sentence can hide a dozen sub-decisions. The agent breaks the goal into smaller actions and runs each through the loop, carrying state forward.",example:"User: \"Summarise yesterday's standup notes and email the team.\"  →  read_notes() → summarise() → send_email()"},
+  {title:"Error recovery",body:"A tool can fail — empty results, a 500 error, a bad query. A chain dies. An agent reads the failure as an Observation, rethinks, and retries with a different action.",example:"search(\"new iPhone 17 specs\") → 0 results  →  Thought: \"Maybe it's not released yet, try iPhone 16.\"  →  search(\"iPhone 16 specs\") ✓"}
+];
+function showWhy(i){
+  document.querySelectorAll('.why-card').forEach((c,j)=>c.classList.toggle('selected',j===i));
+  const d = document.getElementById('whyDetail');
+  const w = WHY[i];
+  d.innerHTML = '<h5>'+w.title+'</h5><p>'+w.body+'</p><div class="example">'+escapeHtml(w.example)+'</div>';
+  d.classList.add('show');
+}
+
+/* ========= QUIZ ========= */
+function answerQuiz(btn,correct,msg){
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.disabled=true;b.style.cursor='default'});
+  btn.classList.add(correct?'correct':'wrong');
+  const fb = document.getElementById('quizFb');
+  fb.className='quiz-feedback show '+(correct?'right':'miss');
+  fb.innerHTML=(correct?'✓ ':'✗ ')+msg+(correct?'':' <a href="javascript:resetQuiz()" style="color:inherit;font-weight:600;text-decoration:underline">Try again</a>');
+}
+function resetQuiz(){
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.disabled=false;b.style.cursor='pointer';b.classList.remove('correct','wrong')});
+  document.getElementById('quizFb').classList.remove('show');
+}
+</script>
+
+</body>
+</html>

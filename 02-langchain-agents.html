@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LangChain Agents · MokshPath Interactive Lesson</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;--blue:#4285F4;--purple:#7E57C2;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;min-height:100vh}
+
+.topbar{background:var(--bg-card);border-bottom:1px solid var(--border);padding:0 2rem;height:72px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:1rem}
+.lesson-tag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--orange);background:var(--orange-glow);padding:.35rem .75rem;border-radius:50px}
+.lesson-title{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--navy)}
+.topbar-logo{width:54px;height:54px}
+.topbar-logo img{width:100%;height:100%;object-fit:contain}
+
+.container{max-width:1100px;margin:0 auto;padding:2.5rem 2rem 4rem}
+.hero-section{text-align:center;margin-bottom:3rem}
+.hero-section h1{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);color:var(--navy);line-height:1.2;margin-bottom:.7rem}
+.hero-section h1 em{font-style:normal;color:var(--orange)}
+.hero-section p{font-size:1rem;color:var(--text-secondary);line-height:1.6;max-width:620px;margin:0 auto}
+
+.lesson-block{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;margin-bottom:1.8rem;box-shadow:var(--shadow-sm)}
+.block-label{display:inline-flex;align-items:center;gap:.4rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+.block-label .dot{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.block-title{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--navy);margin-bottom:.4rem}
+.block-sub{font-size:.9rem;color:var(--text-secondary);line-height:1.6;margin-bottom:1.5rem}
+
+/* Architecture diagram */
+.arch-wrap{background:var(--bg-light);border-radius:var(--radius-sm);padding:2rem 1.5rem;margin-bottom:1.3rem}
+.arch-diagram{display:flex;flex-direction:column;align-items:center;gap:.8rem;max-width:560px;margin:0 auto}
+.arch-row{display:flex;gap:.8rem;width:100%;justify-content:center;flex-wrap:wrap}
+.arch-box{background:var(--bg-card);border:2px solid var(--border);border-radius:10px;padding:.9rem 1.2rem;text-align:center;cursor:pointer;transition:all .25s;flex:1;max-width:170px;min-width:130px}
+.arch-box:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--orange)}
+.arch-box.selected{border-color:var(--orange);background:#fff;box-shadow:0 6px 16px rgba(232,122,46,0.18)}
+.arch-box-title{font-size:.85rem;font-weight:700;color:var(--navy);margin-bottom:.15rem;font-family:'DM Serif Display',serif}
+.arch-box-sub{font-size:.7rem;color:var(--text-muted)}
+.arch-box.exec{background:linear-gradient(135deg,var(--orange),var(--orange-light));border-color:var(--orange);color:#fff}
+.arch-box.exec .arch-box-title{color:#fff}
+.arch-box.exec .arch-box-sub{color:rgba(255,255,255,0.85)}
+.arch-arrow{font-size:1.1rem;color:var(--text-muted);margin:0 .3rem}
+.arch-detail{margin-top:1.1rem;padding:1.1rem 1.2rem;background:var(--navy-dark);color:#fff;border-radius:var(--radius-sm);display:none}
+.arch-detail.show{display:block;animation:fadeIn .3s ease}
+.arch-detail h5{color:var(--orange-light);font-family:'DM Serif Display',serif;font-size:1rem;margin-bottom:.35rem}
+.arch-detail p{font-size:.84rem;color:rgba(255,255,255,0.85);line-height:1.6}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* Tool gallery */
+.tool-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.9rem;margin-bottom:1.3rem}
+.tool-card{background:var(--bg-light);border:2px solid var(--border);border-radius:var(--radius-sm);padding:1.1rem;cursor:pointer;transition:all .25s;position:relative}
+.tool-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--orange)}
+.tool-card.equipped{border-color:var(--green);background:var(--green-light)}
+.tool-card.equipped::after{content:'✓';position:absolute;top:.6rem;right:.7rem;width:22px;height:22px;border-radius:50%;background:var(--green);color:#fff;font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center}
+.tool-icon{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:.6rem;font-family:'DM Serif Display',serif;font-size:1.05rem;font-weight:700;color:#fff}
+.tool-card:nth-child(1) .tool-icon{background:var(--blue)}
+.tool-card:nth-child(2) .tool-icon{background:var(--purple)}
+.tool-card:nth-child(3) .tool-icon{background:var(--orange)}
+.tool-card h5{font-family:'DM Serif Display',serif;font-size:.95rem;color:var(--navy);margin-bottom:.2rem}
+.tool-card .tool-fn{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--text-muted);margin-bottom:.4rem}
+.tool-card p{font-size:.78rem;color:var(--text-secondary);line-height:1.5}
+
+/* Custom tool builder */
+.builder{background:var(--bg-light);border-radius:var(--radius-sm);padding:1.3rem;margin-top:1rem}
+.builder-row{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin-bottom:.7rem}
+.builder-row.single{grid-template-columns:1fr}
+.builder label{display:block;font-size:.72rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:.3rem}
+.builder input,.builder textarea{width:100%;padding:.6rem .8rem;border:1.5px solid var(--border);border-radius:7px;background:#fff;font-family:inherit;font-size:.85rem;transition:all .2s}
+.builder input:focus,.builder textarea:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,122,46,0.1)}
+.builder textarea{font-family:'JetBrains Mono',monospace;font-size:.78rem;min-height:55px;resize:vertical}
+.code-preview{background:var(--navy-dark);color:#E8E8F0;padding:1rem;border-radius:7px;font-family:'JetBrains Mono',monospace;font-size:.75rem;line-height:1.65;margin-top:.7rem;overflow-x:auto;white-space:pre}
+.code-preview .kw{color:#FF9F6B}
+.code-preview .str{color:#9CCC65}
+.code-preview .com{color:#7B7E8C;font-style:italic}
+.code-preview .fn{color:#64B5F6}
+.code-preview .dec{color:#E8A040}
+
+/* Playground */
+.playground{background:var(--navy-dark);border-radius:var(--radius);padding:1.5rem;color:#fff}
+.pg-tools-row{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:1rem}
+.pg-tools-row .pg-label{font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,0.5);font-weight:600;margin-right:.3rem}
+.pg-chip{padding:.3rem .7rem;border-radius:50px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);font-size:.72rem;font-weight:500;color:#fff}
+.pg-chip.eq{background:rgba(76,175,80,0.18);border-color:var(--green)}
+.pg-input-row{display:flex;gap:.5rem;margin-bottom:1.1rem}
+.pg-input{flex:1;padding:.7rem .9rem;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:8px;color:#fff;font-family:inherit;font-size:.85rem}
+.pg-input:focus{outline:none;border-color:var(--orange)}
+.pg-input::placeholder{color:rgba(255,255,255,0.4)}
+.pg-run-btn{padding:.7rem 1.3rem;background:var(--orange);color:#fff;border:none;border-radius:8px;font-family:inherit;font-weight:600;font-size:.85rem;cursor:pointer;transition:all .2s}
+.pg-run-btn:hover{background:var(--orange-dark);transform:translateY(-1px)}
+.pg-run-btn:disabled{background:rgba(255,255,255,0.15);cursor:not-allowed;transform:none}
+.pg-trace{background:rgba(0,0,0,0.3);border-radius:8px;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.65;max-height:340px;overflow-y:auto;min-height:120px}
+.pg-trace .line{padding:.35rem .55rem;border-radius:5px;margin-bottom:.3rem;border-left:3px solid transparent;animation:slideIn .35s ease}
+.pg-trace .line.think{border-left-color:var(--orange);background:rgba(232,122,46,0.1)}
+.pg-trace .line.act{border-left-color:var(--blue);background:rgba(66,133,244,0.12)}
+.pg-trace .line.obs{border-left-color:var(--green);background:rgba(76,175,80,0.1)}
+.pg-trace .line.final{border-left-color:#fff;background:rgba(255,255,255,0.1);font-weight:600}
+.pg-trace .line.err{border-left-color:#E57373;background:rgba(229,115,115,0.12)}
+.pg-trace .tag{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-right:.5rem;padding:.08rem .4rem;border-radius:4px;color:#fff}
+.pg-trace .think .tag{background:var(--orange)}
+.pg-trace .act .tag{background:var(--blue)}
+.pg-trace .obs .tag{background:var(--green)}
+.pg-trace .final .tag{background:#fff;color:var(--navy)}
+.pg-trace .err .tag{background:#E57373}
+.pg-empty{color:rgba(255,255,255,0.4);font-style:italic}
+@keyframes slideIn{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:translateX(0)}}
+
+.example-qs{display:flex;flex-wrap:wrap;gap:.4rem;margin-bottom:.8rem}
+.example-q{padding:.35rem .8rem;background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:50px;font-size:.72rem;color:rgba(255,255,255,0.8);cursor:pointer;transition:all .2s;font-family:inherit}
+.example-q:hover{background:var(--orange-glow);border-color:var(--orange);color:var(--orange-light)}
+
+/* Quiz */
+.quiz-q{font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:1rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{padding:.85rem 1.1rem;background:var(--bg-light);border:1.5px solid var(--border);border-radius:9px;cursor:pointer;font-size:.85rem;transition:all .2s;text-align:left;font-family:inherit;color:var(--text-primary)}
+.quiz-opt:hover{border-color:var(--orange);background:#fff}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-light);color:#2E7D32}
+.quiz-opt.wrong{border-color:#E57373;background:#FFEBEE;color:#C62828}
+.quiz-feedback{margin-top:.8rem;padding:.85rem 1rem;border-radius:8px;font-size:.83rem;line-height:1.55;display:none}
+.quiz-feedback.show{display:block;animation:slideIn .3s ease}
+.quiz-feedback.right{background:var(--green-light);color:#2E7D32;border-left:3px solid var(--green)}
+.quiz-feedback.miss{background:#FFEBEE;color:#C62828;border-left:3px solid #E57373}
+
+.btn{padding:.65rem 1.3rem;border:none;border-radius:9px;font-family:inherit;font-size:.85rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;text-decoration:none}
+.btn-primary{background:var(--orange);color:#fff}.btn-primary:hover{background:var(--orange-dark);transform:translateY(-1px);box-shadow:0 4px 14px rgba(232,122,46,0.3)}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text-secondary)}.btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
+
+.lesson-nav{margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.lesson-nav-left{font-size:.8rem;color:var(--text-muted)}
+.lesson-nav-right{display:flex;gap:.6rem}
+
+@media(max-width:768px){
+  .container{padding:1.5rem 1.1rem 3rem}
+  .topbar{padding:0 1.1rem;height:64px}
+  .topbar-logo{width:42px;height:42px}
+  .lesson-title{font-size:.95rem}
+  .lesson-block{padding:1.4rem}
+  .builder-row{grid-template-columns:1fr}
+  .tool-gallery{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="lesson-tag">Lesson 02</span>
+    <span class="lesson-title">LangChain Agents</span>
+  </div>
+  <div class="topbar-logo"><img src="logo.svg" alt="MokshPath"></div>
+</header>
+
+<div class="container">
+
+  <div class="hero-section">
+    <h1>LangChain <em>Agents</em></h1>
+    <p>The Agent Executor is the engine that runs the ReAct loop. The tools are its hands. Click around the architecture, equip tools, build a custom one, and watch the agent run.</p>
+  </div>
+
+  <!-- BLOCK 1: Agent Executor architecture -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Concept 1 · Click to explore</span>
+    <h2 class="block-title">The Agent Executor — how the pieces fit</h2>
+    <p class="block-sub">Click each box to see what it does. The <strong>Agent Executor</strong> sits in the middle, asking the LLM "what now?" and calling whichever tool it picks.</p>
+
+    <div class="arch-wrap">
+      <div class="arch-diagram">
+        <div class="arch-row">
+          <div class="arch-box" onclick="showArch('user')">
+            <div class="arch-box-title">User</div>
+            <div class="arch-box-sub">Asks a question</div>
+          </div>
+        </div>
+        <div style="color:var(--text-muted);font-size:1.3rem">↓</div>
+        <div class="arch-row">
+          <div class="arch-box exec" onclick="showArch('executor')">
+            <div class="arch-box-title">Agent Executor</div>
+            <div class="arch-box-sub">Runs the ReAct loop</div>
+          </div>
+        </div>
+        <div style="color:var(--text-muted);font-size:1.3rem">⇅</div>
+        <div class="arch-row">
+          <div class="arch-box" onclick="showArch('llm')">
+            <div class="arch-box-title">LLM</div>
+            <div class="arch-box-sub">Picks the next action</div>
+          </div>
+          <div class="arch-box" onclick="showArch('tools')">
+            <div class="arch-box-title">Tools</div>
+            <div class="arch-box-sub">Search · Calc · Custom</div>
+          </div>
+          <div class="arch-box" onclick="showArch('memory')">
+            <div class="arch-box-title">Memory</div>
+            <div class="arch-box-sub">Past steps</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="arch-detail" id="archDetail"></div>
+    </div>
+  </div>
+
+  <!-- BLOCK 2: Built-in tools -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Concept 2 · Tap to equip</span>
+    <h2 class="block-title">Built-in tools</h2>
+    <p class="block-sub">LangChain ships dozens of tools out of the box. Tap a card to equip/unequip it — your equipped tools show up in the playground below.</p>
+
+    <div class="tool-gallery">
+      <div class="tool-card equipped" data-tool="search" onclick="toggleTool('search')">
+        <div class="tool-icon">DD</div>
+        <h5>DuckDuckGo Search</h5>
+        <div class="tool-fn">DuckDuckGoSearchRun()</div>
+        <p>Hits the DuckDuckGo API and returns snippet results. The agent's eyes to the open web.</p>
+      </div>
+      <div class="tool-card equipped" data-tool="python" onclick="toggleTool('python')">
+        <div class="tool-icon">{}</div>
+        <h5>Python REPL</h5>
+        <div class="tool-fn">PythonREPLTool()</div>
+        <p>Executes Python code in a sandbox. Great for maths, data manipulation, regex — anything the LLM can't reliably do in its head.</p>
+      </div>
+      <div class="tool-card" data-tool="custom" onclick="toggleTool('custom')">
+        <div class="tool-icon">+</div>
+        <h5>Custom tool</h5>
+        <div class="tool-fn">@tool def my_tool(...)</div>
+        <p>Wrap any Python function as a tool. Build one below — it'll appear in the playground.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK 3: Custom tool builder -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Concept 3 · Build one</span>
+    <h2 class="block-title">Create your own custom tool</h2>
+    <p class="block-sub">A tool is just a function with a name and a description — the LLM reads the description to know <em>when</em> to call it. Fill in the form and the code updates live.</p>
+
+    <div class="builder">
+      <div class="builder-row">
+        <div>
+          <label>Tool name</label>
+          <input type="text" id="toolName" value="weather_lookup" oninput="updateCustomCode()">
+        </div>
+        <div>
+          <label>Argument name</label>
+          <input type="text" id="toolArg" value="city" oninput="updateCustomCode()">
+        </div>
+      </div>
+      <div class="builder-row single">
+        <div>
+          <label>Description (the LLM reads this)</label>
+          <input type="text" id="toolDesc" value="Get current weather for a city. Input should be a city name." oninput="updateCustomCode()">
+        </div>
+      </div>
+      <div class="builder-row single">
+        <div>
+          <label>What it returns (one-line Python)</label>
+          <textarea id="toolBody" oninput="updateCustomCode()">return f"Weather in {city}: 26°C, sunny."</textarea>
+        </div>
+      </div>
+
+      <div class="code-preview" id="codePreview"></div>
+
+      <div style="display:flex;gap:.6rem;margin-top:.9rem;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="equipCustom()">✓ Equip this tool</button>
+        <button class="btn btn-ghost" onclick="resetBuilder()">Reset form</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK 4: Playground -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Concept 4 · Run it</span>
+    <h2 class="block-title">Agent playground</h2>
+    <p class="block-sub">Ask the agent a question. It will pick from whichever tools you have equipped above and show its full ReAct trace.</p>
+
+    <div class="playground">
+      <div class="pg-tools-row" id="pgTools">
+        <span class="pg-label">Equipped:</span>
+      </div>
+
+      <div class="example-qs">
+        <button class="example-q" onclick="setQuery('Who is the prime minister of India and what is 2024 minus their birth year?')">Try: PM age</button>
+        <button class="example-q" onclick="setQuery('What is 1543 * 27 / 11.5?')">Try: math</button>
+        <button class="example-q" onclick="setQuery('Search for latest news about LangChain')">Try: search</button>
+        <button class="example-q" onclick="setQuery('What is the weather in Tokyo?')">Try: custom tool</button>
+      </div>
+
+      <div class="pg-input-row">
+        <input type="text" class="pg-input" id="pgQuery" placeholder="Ask the agent anything…" value="What is the prime minister of India's age in 2024?">
+        <button class="pg-run-btn" id="pgRunBtn" onclick="runAgent()">Run ▶</button>
+      </div>
+
+      <div class="pg-trace" id="pgTrace"><span class="pg-empty">// The ReAct trace will stream here when you press Run.</span></div>
+    </div>
+  </div>
+
+  <!-- BLOCK 5: Quiz -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Quick check</span>
+    <h2 class="block-title">Test yourself</h2>
+
+    <div class="quiz-q">When you write a custom tool with <code style="background:var(--bg-light);padding:.15rem .4rem;border-radius:4px;font-family:JetBrains Mono,monospace;font-size:.85em">@tool</code>, which part does the LLM actually <em>read</em> to decide whether to call it?</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="answerQuiz(this,false,'The function name helps a little, but the LLM mostly relies on the docstring/description text to understand what the tool does and when to call it.')">The function name only.</button>
+      <button class="quiz-opt" onclick="answerQuiz(this,true,'Exactly. The docstring (or description=… parameter) is what the LLM sees when choosing tools. A vague description = a confused agent.')">The docstring / description — that's literally what the LLM uses to pick tools.</button>
+      <button class="quiz-opt" onclick="answerQuiz(this,false,'The implementation is hidden from the LLM. It only sees the name, description, and argument schema.')">The body of the function — it inspects the code.</button>
+    </div>
+    <div class="quiz-feedback" id="quizFb"></div>
+  </div>
+
+  <!-- Nav -->
+  <div class="lesson-nav">
+    <div class="lesson-nav-left">Lesson 2 of 5 · ~7 min</div>
+    <div class="lesson-nav-right">
+      <a href="01-llms-to-agents.html" class="btn btn-ghost">← Previous</a>
+      <a href="03-memory.html" class="btn btn-primary">Next: Memory →</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ===== Architecture explainer ===== */
+const ARCH = {
+  user: {title:'User',body:'The starting point. Sends a natural-language question or task. The Executor never returns anything until the agent decides it has a final answer.'},
+  executor: {title:'Agent Executor',body:'The orchestrator. It runs the ReAct loop: pass the prompt + scratchpad to the LLM, parse what the LLM wants to do, call the tool, append the observation, repeat. In LangChain it\'s the AgentExecutor class.'},
+  llm: {title:'LLM (the brain)',body:'A model like GPT-4 or Claude. It doesn\'t call tools itself — it outputs structured text saying "I want to use tool X with input Y" or "Final answer: …". The Executor parses that text.'},
+  tools: {title:'Tools (the hands)',body:'Python functions the agent can call. Each has a name, description, and arg schema. The LLM picks one per iteration based on the description. Without tools, you just have a regular LLM.'},
+  memory: {title:'Memory / Scratchpad',body:'Every Thought, Action, and Observation gets appended to a scratchpad and re-sent to the LLM on the next iteration. That\'s how the agent "remembers" what it just did inside a single run.'}
+};
+function showArch(k){
+  document.querySelectorAll('.arch-box').forEach(b=>b.classList.remove('selected'));
+  event.currentTarget.classList.add('selected');
+  const d = document.getElementById('archDetail');
+  d.innerHTML = '<h5>'+ARCH[k].title+'</h5><p>'+ARCH[k].body+'</p>';
+  d.classList.add('show');
+}
+
+/* ===== Tools state ===== */
+const TOOLS_META = {
+  search: {label:'DuckDuckGo',color:'#4285F4'},
+  python: {label:'Python REPL',color:'#7E57C2'},
+  custom: {label:'weather_lookup',color:'#E87A2E'}
+};
+let equipped = new Set(['search','python']);
+let customTool = {name:'weather_lookup',arg:'city',desc:'Get current weather for a city. Input should be a city name.',body:'return f"Weather in {city}: 26°C, sunny."'};
+
+function toggleTool(t){
+  const card = document.querySelector('.tool-card[data-tool="'+t+'"]');
+  if(equipped.has(t)){
+    equipped.delete(t);
+    card.classList.remove('equipped');
+  } else {
+    equipped.add(t);
+    card.classList.add('equipped');
+  }
+  renderEquipped();
+}
+function renderEquipped(){
+  const c = document.getElementById('pgTools');
+  c.innerHTML = '<span class="pg-label">Equipped:</span>';
+  if(equipped.size===0){
+    c.innerHTML += '<span class="pg-chip" style="opacity:.6">No tools — agent can only reply from memory</span>';
+    return;
+  }
+  equipped.forEach(t=>{
+    const meta = TOOLS_META[t];
+    const label = t==='custom' ? customTool.name : meta.label;
+    const span = document.createElement('span');
+    span.className='pg-chip eq';
+    span.textContent=label;
+    c.appendChild(span);
+  });
+}
+
+/* ===== Custom tool builder ===== */
+function updateCustomCode(){
+  customTool.name = (document.getElementById('toolName').value||'my_tool').replace(/[^a-z0-9_]/gi,'_');
+  customTool.arg = (document.getElementById('toolArg').value||'arg').replace(/[^a-z0-9_]/gi,'_');
+  customTool.desc = document.getElementById('toolDesc').value;
+  customTool.body = document.getElementById('toolBody').value;
+  TOOLS_META.custom.label = customTool.name;
+  const code = `<span class="kw">from</span> langchain_core.tools <span class="kw">import</span> tool
+
+<span class="dec">@tool</span>
+<span class="kw">def</span> <span class="fn">${customTool.name}</span>(${customTool.arg}: str) -> str:
+    <span class="str">"""${escapeHtml(customTool.desc)}"""</span>
+    ${escapeHtml(customTool.body)}
+
+<span class="com"># Pass it to the agent:</span>
+agent = create_react_agent(llm, tools=[${customTool.name}, search, python_repl])
+executor = AgentExecutor(agent=agent, tools=[${customTool.name}, search, python_repl])
+executor.invoke({<span class="str">"input"</span>: <span class="str">"..."</span>})`;
+  document.getElementById('codePreview').innerHTML = code;
+  if(equipped.has('custom')) renderEquipped();
+}
+function resetBuilder(){
+  document.getElementById('toolName').value='weather_lookup';
+  document.getElementById('toolArg').value='city';
+  document.getElementById('toolDesc').value='Get current weather for a city. Input should be a city name.';
+  document.getElementById('toolBody').value='return f"Weather in {city}: 26°C, sunny."';
+  updateCustomCode();
+}
+function equipCustom(){
+  if(!equipped.has('custom')){
+    equipped.add('custom');
+    document.querySelector('.tool-card[data-tool="custom"]').classList.add('equipped');
+  }
+  renderEquipped();
+  // brief flash
+  const btn = event.currentTarget;
+  const txt = btn.innerHTML;
+  btn.innerHTML='✓ Equipped!';
+  setTimeout(()=>btn.innerHTML=txt,1100);
+}
+
+/* ===== Agent playground ===== */
+function setQuery(q){document.getElementById('pgQuery').value=q;}
+
+const RESPONSES = {
+  pm_age: [
+    {type:'think',text:'I need to find India\'s current prime minister and their birth year.'},
+    {type:'act',text:'DuckDuckGoSearch("Prime Minister of India 2024")'},
+    {type:'obs',text:'Narendra Modi is the Prime Minister of India (in office since 2014).'},
+    {type:'think',text:'Now I need Narendra Modi\'s birth year.'},
+    {type:'act',text:'DuckDuckGoSearch("Narendra Modi birth year")'},
+    {type:'obs',text:'Narendra Modi was born on 17 September 1950.'},
+    {type:'think',text:'Compute 2024 − 1950 using Python.'},
+    {type:'act',text:'PythonREPL("2024 - 1950")'},
+    {type:'obs',text:'74'},
+    {type:'final',text:'In 2024, Prime Minister Narendra Modi was 74 years old.'}
+  ],
+  math: [
+    {type:'think',text:'Pure arithmetic — use Python REPL for an exact result.'},
+    {type:'act',text:'PythonREPL("1543 * 27 / 11.5")'},
+    {type:'obs',text:'3622.4347826086955'},
+    {type:'final',text:'1543 × 27 / 11.5 ≈ 3622.43'}
+  ],
+  search: [
+    {type:'think',text:'I need to fetch live news, so I\'ll use DuckDuckGo.'},
+    {type:'act',text:'DuckDuckGoSearch("latest LangChain news")'},
+    {type:'obs',text:'Top result: LangChain releases new agent runtime improvements; LangGraph adoption grows; …'},
+    {type:'final',text:'Latest: LangChain pushed updates to the agent runtime, LangGraph adoption is growing across enterprises, and new integrations were announced this week.'}
+  ],
+  weather: [
+    {type:'think',text:'The question is about weather — I have a custom weather_lookup tool equipped.'},
+    {type:'act',text:customTool.name+'("Tokyo")'},
+    {type:'obs',text:'Weather in Tokyo: 26°C, sunny.'},
+    {type:'final',text:'The weather in Tokyo is currently 26°C and sunny.'}
+  ]
+};
+
+function pickResponse(q){
+  const ql = q.toLowerCase();
+  if(/prime minister|pm /.test(ql) && /age|birth|year|old/.test(ql)) return 'pm_age';
+  if(/[\d]/.test(q) && /[\+\-\*\/x]/.test(q)) return 'math';
+  if(/weather|temperature/.test(ql) && equipped.has('custom')) return 'weather';
+  if(/news|search|latest|recent|current/.test(ql)) return 'search';
+  if(/weather/.test(ql) && !equipped.has('custom')) return 'no_weather_tool';
+  return 'search';
+}
+
+async function runAgent(){
+  const q = document.getElementById('pgQuery').value.trim();
+  if(!q) return;
+  const btn = document.getElementById('pgRunBtn');
+  btn.disabled=true;btn.textContent='Running…';
+  const trace = document.getElementById('pgTrace');
+  trace.innerHTML='';
+  addPgLine('think','Input', q);
+
+  if(equipped.size===0){
+    await delay(500);
+    addPgLine('err','Error','No tools equipped. Equip at least one above before running.');
+    btn.disabled=false;btn.textContent='Run ▶';
+    return;
+  }
+
+  const key = pickResponse(q);
+  if(key==='no_weather_tool'){
+    await delay(600);
+    addPgLine('think','Thought','The question needs weather data, but I don\'t have a weather tool.');
+    await delay(700);
+    addPgLine('act','Action','DuckDuckGoSearch("weather '+q.replace(/.*weather (in|at|of) /i,'')+'")');
+    await delay(700);
+    addPgLine('obs','Observation','Results are unreliable for live weather. (Tip: equip the custom tool above.)');
+    await delay(500);
+    addPgLine('final','Final answer','I tried web search but didn\'t get reliable live weather data. Try equipping the custom weather_lookup tool from Concept 3.');
+    btn.disabled=false;btn.textContent='Run ▶';
+    return;
+  }
+
+  const steps = RESPONSES[key];
+  // Filter steps: if a step uses a tool the user doesn't have, mark error
+  for(const s of steps){
+    await delay(550 + Math.random()*350);
+    if(s.type==='act'){
+      const usesSearch = s.text.includes('DuckDuckGo');
+      const usesPython = s.text.includes('PythonREPL');
+      const usesCustom = s.text.includes(customTool.name+'(');
+      if((usesSearch && !equipped.has('search')) || (usesPython && !equipped.has('python')) || (usesCustom && !equipped.has('custom'))){
+        addPgLine('err','Tool missing','Agent wanted to call '+s.text+' but it isn\'t equipped. Stopping.');
+        btn.disabled=false;btn.textContent='Run ▶';
+        return;
+      }
+    }
+    addPgLine(s.type, typeMap(s.type), s.text);
+  }
+  btn.disabled=false;btn.textContent='Run ▶';
+}
+function typeMap(t){return {think:'Thought',act:'Action',obs:'Observation',final:'Final',err:'Error'}[t];}
+function addPgLine(cls,tag,text){
+  const t=document.getElementById('pgTrace');
+  const d=document.createElement('div');
+  d.className='line '+cls;
+  d.innerHTML='<span class="tag">'+tag+'</span>'+escapeHtml(text);
+  t.appendChild(d);t.scrollTop=t.scrollHeight;
+}
+function delay(ms){return new Promise(r=>setTimeout(r,ms));}
+function escapeHtml(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+/* ===== Quiz ===== */
+function answerQuiz(btn,correct,msg){
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.disabled=true;b.style.cursor='default'});
+  btn.classList.add(correct?'correct':'wrong');
+  const fb = document.getElementById('quizFb');
+  fb.className='quiz-feedback show '+(correct?'right':'miss');
+  fb.innerHTML=(correct?'✓ ':'✗ ')+msg+(correct?'':' <a href="javascript:resetQuiz()" style="color:inherit;font-weight:600;text-decoration:underline">Try again</a>');
+}
+function resetQuiz(){
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.disabled=false;b.style.cursor='pointer';b.classList.remove('correct','wrong')});
+  document.getElementById('quizFb').classList.remove('show');
+}
+
+/* ===== Init ===== */
+window.addEventListener('DOMContentLoaded',()=>{
+  updateCustomCode();
+  renderEquipped();
+});
+</script>
+
+</body>
+</html>

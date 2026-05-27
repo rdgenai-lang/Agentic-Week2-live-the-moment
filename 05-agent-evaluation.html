@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agent Evaluation · MokshPath Interactive Lesson</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;--blue:#4285F4;--purple:#7E57C2;--red:#E57373;--yellow:#FFC107;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;min-height:100vh}
+
+.topbar{background:var(--bg-card);border-bottom:1px solid var(--border);padding:0 2rem;height:72px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:1rem}
+.lesson-tag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--orange);background:var(--orange-glow);padding:.35rem .75rem;border-radius:50px}
+.lesson-title{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--navy)}
+.topbar-logo{width:54px;height:54px}
+.topbar-logo img{width:100%;height:100%;object-fit:contain}
+
+.container{max-width:1100px;margin:0 auto;padding:2.5rem 2rem 4rem}
+.hero-section{text-align:center;margin-bottom:3rem}
+.hero-section h1{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);color:var(--navy);line-height:1.2;margin-bottom:.7rem}
+.hero-section h1 em{font-style:normal;color:var(--orange)}
+.hero-section p{font-size:1rem;color:var(--text-secondary);line-height:1.6;max-width:620px;margin:0 auto}
+
+.lesson-block{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;margin-bottom:1.8rem;box-shadow:var(--shadow-sm)}
+.block-label{display:inline-flex;align-items:center;gap:.4rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+.block-label .dot{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.block-title{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--navy);margin-bottom:.4rem}
+.block-sub{font-size:.9rem;color:var(--text-secondary);line-height:1.6;margin-bottom:1.5rem}
+
+/* Run picker */
+.run-picker{display:grid;grid-template-columns:repeat(3,1fr);gap:.7rem;margin-bottom:1.5rem}
+.run-card{padding:1rem 1.1rem;background:var(--bg-light);border:2px solid var(--border);border-radius:10px;cursor:pointer;text-align:left;transition:all .25s;font-family:inherit}
+.run-card:hover{border-color:var(--orange);transform:translateY(-2px);box-shadow:var(--shadow-sm)}
+.run-card.active{border-color:var(--orange);background:#fff;box-shadow:var(--shadow-md)}
+.run-card .run-rank{font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.3rem;display:flex;align-items:center;gap:.4rem}
+.run-card .run-rank .pill{padding:.15rem .5rem;border-radius:50px;font-size:.6rem}
+.run-card .run-rank .pill.good{background:var(--green-light);color:#2E7D32}
+.run-card .run-rank .pill.mid{background:#FFF8E1;color:#B57E00}
+.run-card .run-rank .pill.bad{background:#FFEBEE;color:#C62828}
+.run-card .run-name{font-family:'DM Serif Display',serif;font-size:1rem;color:var(--navy);margin-bottom:.2rem}
+.run-card .run-desc{font-size:.78rem;color:var(--text-secondary);line-height:1.5}
+
+/* Metrics grid */
+.metrics-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;margin-bottom:1.3rem}
+.metric-card{background:var(--bg-light);border:1px solid var(--border);border-radius:10px;padding:1.2rem 1.3rem;position:relative;overflow:hidden}
+.metric-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.5rem}
+.metric-name{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary)}
+.metric-val{font-family:'DM Serif Display',serif;font-size:1.7rem;color:var(--navy);line-height:1}
+.metric-val .unit{font-family:'Plus Jakarta Sans',sans-serif;font-size:.7rem;color:var(--text-muted);font-weight:500;margin-left:.2rem}
+.metric-bar-wrap{height:8px;background:rgba(43,45,66,0.06);border-radius:50px;overflow:hidden;margin-top:.7rem}
+.metric-bar{height:100%;border-radius:50px;transition:width 1s cubic-bezier(.25,.46,.45,.94);background:var(--orange)}
+.metric-bar.good{background:linear-gradient(90deg,var(--green),#66BB6A)}
+.metric-bar.mid{background:linear-gradient(90deg,var(--yellow),#FFCA28)}
+.metric-bar.bad{background:linear-gradient(90deg,var(--red),#EF5350)}
+.metric-note{font-size:.72rem;color:var(--text-muted);margin-top:.5rem;line-height:1.5}
+.metric-note strong{color:var(--text-secondary);font-weight:600}
+
+/* Trace panel */
+.eval-trace{background:var(--navy-dark);color:#E8E8F0;border-radius:8px;padding:1rem 1.1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.65;max-height:280px;overflow-y:auto;min-height:180px}
+.eval-trace .line{padding:.3rem .55rem;border-radius:5px;margin-bottom:.3rem;border-left:3px solid transparent;display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.eval-trace .line.tool{border-left-color:var(--blue);background:rgba(66,133,244,0.1)}
+.eval-trace .line.think{border-left-color:var(--orange);background:rgba(232,122,46,0.1)}
+.eval-trace .line.dup{border-left-color:var(--red);background:rgba(229,115,115,0.1)}
+.eval-trace .line.final{border-left-color:var(--green);background:rgba(76,175,80,0.1);font-weight:600}
+.eval-trace .line.fail{border-left-color:var(--red);background:rgba(229,115,115,0.15);font-weight:600}
+.eval-trace .line .tag{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:.08rem .4rem;border-radius:4px;margin-right:.5rem;color:#fff}
+.eval-trace .line.tool .tag{background:var(--blue)}
+.eval-trace .line.think .tag{background:var(--orange)}
+.eval-trace .line.dup .tag{background:var(--red)}
+.eval-trace .line.final .tag{background:var(--green)}
+.eval-trace .line.fail .tag{background:var(--red)}
+.eval-trace .line .ms{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:#9597A6;flex-shrink:0}
+
+.eval-verdict{margin-top:1rem;padding:1rem 1.2rem;border-radius:10px;font-size:.85rem;line-height:1.6;display:flex;gap:.7rem;align-items:flex-start}
+.eval-verdict .icon{font-size:1.3rem;line-height:1;flex-shrink:0}
+.eval-verdict.good{background:var(--green-light);color:#2E7D32;border-left:3px solid var(--green)}
+.eval-verdict.mid{background:#FFF8E1;color:#8D6E00;border-left:3px solid var(--yellow)}
+.eval-verdict.bad{background:#FFEBEE;color:#C62828;border-left:3px solid var(--red)}
+
+/* GitHub tree */
+.gh-row{display:grid;grid-template-columns:1fr 1.2fr;gap:1.3rem;background:var(--bg-light);border-radius:var(--radius-sm);padding:1.4rem}
+.gh-tree{background:var(--navy-dark);border-radius:8px;padding:1.1rem 1.2rem;font-family:'JetBrains Mono',monospace;font-size:.8rem;color:#E8E8F0;line-height:1.85}
+.gh-tree .tr-row{display:flex;align-items:center;gap:.45rem;cursor:pointer;padding:.1rem .4rem;border-radius:5px;transition:background .15s}
+.gh-tree .tr-row:hover{background:rgba(232,122,46,0.15)}
+.gh-tree .tr-row.active{background:rgba(232,122,46,0.25);color:#FFD9B8}
+.gh-tree .tr-row .ic{font-size:.85rem;width:14px;flex-shrink:0;text-align:center}
+.gh-tree .tr-row.folder .ic{color:#FF9F6B}
+.gh-tree .tr-row.file .ic{color:#9597A6}
+.gh-tree .indent-1{margin-left:1.2rem}
+.gh-tree .indent-2{margin-left:2.4rem}
+.gh-tree .comment{color:#7B7E8C;font-size:.72rem;margin-left:.4rem}
+.gh-explain{background:var(--bg-card);border:1px solid var(--border);border-radius:8px;padding:1.2rem 1.3rem}
+.gh-explain .ex-tag{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;color:var(--orange);background:var(--orange-glow);padding:.25rem .55rem;border-radius:50px;display:inline-block;margin-bottom:.6rem}
+.gh-explain h4{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.5rem}
+.gh-explain p{font-size:.84rem;color:var(--text-secondary);line-height:1.6;margin-bottom:.7rem}
+.gh-explain p:last-child{margin-bottom:0}
+.gh-explain code{font-family:'JetBrains Mono',monospace;background:var(--bg-light);padding:.15rem .4rem;border-radius:4px;font-size:.78rem;color:var(--navy)}
+
+/* Eval code sample */
+.eval-code{background:var(--navy-dark);color:#E8E8F0;padding:1.2rem 1.3rem;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.7;overflow-x:auto;margin-top:.5rem}
+.eval-code .kw{color:#FF9F6B}
+.eval-code .str{color:#9CCC65}
+.eval-code .com{color:#7B7E8C;font-style:italic}
+.eval-code .fn{color:#64B5F6}
+.eval-code .num{color:#E8A040}
+
+.scoreboard{display:grid;grid-template-columns:repeat(4,1fr);gap:.65rem;margin-bottom:1.2rem}
+.score-tile{background:var(--bg-light);border:1px solid var(--border);border-radius:9px;padding:.85rem .9rem;text-align:center}
+.score-tile .stl{font-size:.65rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-muted);margin-bottom:.3rem}
+.score-tile .stv{font-family:'DM Serif Display',serif;font-size:1.5rem;color:var(--navy);line-height:1}
+.score-tile.good .stv{color:var(--green)}
+.score-tile.mid .stv{color:#B57E00}
+.score-tile.bad .stv{color:var(--red)}
+
+/* Quiz */
+.quiz-q{font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:1rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{padding:.85rem 1.1rem;background:var(--bg-light);border:1.5px solid var(--border);border-radius:9px;cursor:pointer;font-size:.85rem;transition:all .2s;text-align:left;font-family:inherit;color:var(--text-primary)}
+.quiz-opt:hover{border-color:var(--orange);background:#fff}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-light);color:#2E7D32}
+.quiz-opt.wrong{border-color:#E57373;background:#FFEBEE;color:#C62828}
+.quiz-feedback{margin-top:.8rem;padding:.85rem 1rem;border-radius:8px;font-size:.83rem;line-height:1.55;display:none}
+.quiz-feedback.show{display:block;animation:slideIn .3s ease}
+.quiz-feedback.right{background:var(--green-light);color:#2E7D32;border-left:3px solid var(--green)}
+.quiz-feedback.miss{background:#FFEBEE;color:#C62828;border-left:3px solid #E57373}
+.quiz-retry{display:inline-block;margin-top:.6rem;font-size:.78rem;color:var(--orange);font-weight:600;cursor:pointer;text-decoration:underline}
+
+@keyframes slideIn{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:translateY(0)}}
+
+.btn{padding:.6rem 1.2rem;border:none;border-radius:9px;font-family:inherit;font-size:.83rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;text-decoration:none}
+.btn-primary{background:var(--orange);color:#fff}.btn-primary:hover{background:var(--orange-dark);transform:translateY(-1px);box-shadow:0 4px 14px rgba(232,122,46,0.3)}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text-secondary)}.btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
+
+.lesson-nav{margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.lesson-nav-left{font-size:.8rem;color:var(--text-muted)}
+.lesson-nav-right{display:flex;gap:.6rem}
+
+.finale{background:linear-gradient(135deg,var(--orange),var(--orange-dark));color:#fff;padding:2rem 2rem;border-radius:var(--radius);text-align:center;margin-top:2rem}
+.finale h3{font-family:'DM Serif Display',serif;font-size:1.5rem;margin-bottom:.5rem}
+.finale p{font-size:.92rem;opacity:.92;line-height:1.6;max-width:520px;margin:0 auto}
+
+@media(max-width:900px){
+  .run-picker{grid-template-columns:1fr}
+  .metrics-grid{grid-template-columns:1fr}
+  .gh-row{grid-template-columns:1fr}
+  .scoreboard{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:768px){
+  .container{padding:1.5rem 1.1rem 3rem}
+  .topbar{padding:0 1.1rem;height:64px}
+  .topbar-logo{width:42px;height:42px}
+  .lesson-title{font-size:.95rem}
+  .lesson-block{padding:1.4rem}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="lesson-tag">Lesson 05</span>
+    <span class="lesson-title">Agent Evaluation</span>
+  </div>
+  <div class="topbar-logo">
+    <img src="logo.svg" alt="MokshPath">
+  </div>
+</header>
+
+<div class="container">
+
+  <section class="hero-section">
+    <h1>How do you know if your agent <em>actually works?</em></h1>
+    <p>An agent can give the right answer the wrong way — looping 47 times, burning $0.80, taking 35 seconds. "Did it succeed?" is only one question. Three more matter just as much: how efficiently, how fast, how cheaply.</p>
+  </section>
+
+  <!-- BLOCK 1: Pick a run, see the metrics -->
+  <div class="lesson-block">
+    <div class="block-label"><span class="dot"></span>Try it · Inspect a run</div>
+    <div class="block-title">The same task, three different agents</div>
+    <p class="block-sub">Each of these agents was given the same prompt: <em>"What was Apple's revenue in Q1 2025 and how does it compare to Q1 2024?"</em> Click each one to see how it performed.</p>
+
+    <div class="run-picker">
+      <button class="run-card active" data-run="good" onclick="pickRun('good')">
+        <div class="run-rank"><span class="pill good">Agent A</span> Tight &amp; focused</div>
+        <div class="run-name">Search → Search → Done</div>
+        <div class="run-desc">3 steps, correct answer, &lt;5 s.</div>
+      </button>
+      <button class="run-card" data-run="mid" onclick="pickRun('mid')">
+        <div class="run-rank"><span class="pill mid">Agent B</span> Right but rambling</div>
+        <div class="run-name">Search → Calc → Search → Search</div>
+        <div class="run-desc">7 steps with a detour. Got there eventually.</div>
+      </button>
+      <button class="run-card" data-run="bad" onclick="pickRun('bad')">
+        <div class="run-rank"><span class="pill bad">Agent C</span> Looped &amp; gave up</div>
+        <div class="run-name">Search × 12 → max iterations</div>
+        <div class="run-desc">Hit the limit. No final answer.</div>
+      </button>
+    </div>
+
+    <div class="scoreboard" id="scoreboard"></div>
+
+    <div class="metrics-grid" id="metricsGrid"></div>
+
+    <div style="margin:1.3rem 0 .7rem;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-secondary)">Full trace</div>
+    <div class="eval-trace" id="evalTrace"></div>
+
+    <div class="eval-verdict" id="evalVerdict"></div>
+  </div>
+
+  <!-- BLOCK 2: Four metrics deep-dive -->
+  <div class="lesson-block">
+    <div class="block-label"><span class="dot"></span>The four metrics that matter</div>
+    <div class="block-title">What each one is actually measuring</div>
+    <p class="block-sub">Switch between runs above and watch each number change. Here's what they mean.</p>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem">
+      <div style="background:var(--bg-light);padding:1.2rem 1.3rem;border-radius:10px;border-left:3px solid var(--green)">
+        <div style="font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.4rem">Task completion</div>
+        <p style="font-size:.83rem;color:var(--text-secondary);line-height:1.6">Did the agent produce a correct final answer? Often graded by an LLM-as-judge or against ground truth. Binary (✓/✗) or partial credit (0.0–1.0) on multi-part tasks.</p>
+      </div>
+      <div style="background:var(--bg-light);padding:1.2rem 1.3rem;border-radius:10px;border-left:3px solid var(--blue)">
+        <div style="font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.4rem">Tool-call efficiency</div>
+        <p style="font-size:.83rem;color:var(--text-secondary);line-height:1.6">Actual tool calls ÷ minimum needed. A score of 1.0 is optimal; 3.0 means the agent took 3× the necessary steps. Catches loops and over-thinking.</p>
+      </div>
+      <div style="background:var(--bg-light);padding:1.2rem 1.3rem;border-radius:10px;border-left:3px solid var(--orange)">
+        <div style="font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.4rem">Latency</div>
+        <p style="font-size:.83rem;color:var(--text-secondary);line-height:1.6">Wall-clock time end to end. Every LLM call + every tool call adds up. Users abandon sessions past ~10 s. Track median <em>and</em> p95 — outliers kill UX.</p>
+      </div>
+      <div style="background:var(--bg-light);padding:1.2rem 1.3rem;border-radius:10px;border-left:3px solid var(--purple)">
+        <div style="font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.4rem">Cost (tokens)</div>
+        <p style="font-size:.83rem;color:var(--text-secondary);line-height:1.6">Total tokens × $/token across all model calls. A looping agent racks up cost fastest — the trace history keeps growing and every call re-sends it.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCK 3: Eval framework code -->
+  <div class="lesson-block">
+    <div class="block-label"><span class="dot"></span>Score it programmatically</div>
+    <div class="block-title">A minimal eval harness</div>
+    <p class="block-sub">In practice you run hundreds of test cases against each new agent version and compare aggregates. Here's the shape of a real eval loop (LangSmith / DeepEval-style).</p>
+
+    <pre class="eval-code"><span class="com"># tests/eval_agent.py</span>
+<span class="kw">from</span> langsmith <span class="kw">import</span> Client
+<span class="kw">from</span> agents.research_agent <span class="kw">import</span> agent
+
+<span class="kw">def</span> <span class="fn">score_run</span>(run, expected):
+    trace = run.intermediate_steps
+    return {
+        <span class="str">"completion"</span>:   <span class="fn">judge_answer</span>(run.output, expected),  <span class="com"># LLM-as-judge, 0–1</span>
+        <span class="str">"efficiency"</span>:   <span class="fn">min_calls_needed</span>(run.task) / <span class="fn">len</span>(trace),
+        <span class="str">"latency_ms"</span>:   run.end_time - run.start_time,
+        <span class="str">"cost_usd"</span>:     run.total_tokens * <span class="num">0.000003</span>,
+    }
+
+<span class="com"># Run against a curated test set, log scores, compare versions</span>
+client = Client()
+<span class="kw">for</span> example <span class="kw">in</span> client.<span class="fn">list_examples</span>(dataset_name=<span class="str">"research-bench-v1"</span>):
+    result = agent.<span class="fn">invoke</span>(example.inputs)
+    scores = <span class="fn">score_run</span>(result, example.outputs)
+    client.<span class="fn">create_feedback</span>(result.id, scores)</pre>
+    <p style="font-size:.8rem;color:var(--text-muted);line-height:1.55;margin-top:.7rem">The key insight: <strong style="color:var(--text-secondary)">treat agents like software</strong>. You wouldn't ship a function without unit tests. Same applies — except your tests run on a dataset of inputs and grade outputs probabilistically.</p>
+  </div>
+
+  <!-- BLOCK 4: GitHub structuring -->
+  <div class="lesson-block">
+    <div class="block-label"><span class="dot"></span>Try it · How a real repo looks</div>
+    <div class="block-title">Structuring an agent project on GitHub</div>
+    <p class="block-sub">Click any folder or file to see what belongs there. The point is separation — agents, tools, prompts, and evals each have a home, so any one piece can change without breaking the rest.</p>
+
+    <div class="gh-row">
+      <div class="gh-tree" id="ghTree">
+        <div class="tr-row folder active" data-key="root" onclick="pickFile('root',this)"><span class="ic">📁</span>research-agent/</div>
+        <div class="tr-row folder indent-1" data-key="agents" onclick="pickFile('agents',this)"><span class="ic">📁</span>agents/</div>
+        <div class="tr-row file indent-2" data-key="research" onclick="pickFile('research',this)"><span class="ic">📄</span>research_agent.py</div>
+        <div class="tr-row file indent-2" data-key="planner" onclick="pickFile('planner',this)"><span class="ic">📄</span>planner_agent.py</div>
+        <div class="tr-row folder indent-1" data-key="tools" onclick="pickFile('tools',this)"><span class="ic">📁</span>tools/</div>
+        <div class="tr-row file indent-2" data-key="search" onclick="pickFile('search',this)"><span class="ic">📄</span>search.py</div>
+        <div class="tr-row file indent-2" data-key="calc" onclick="pickFile('calc',this)"><span class="ic">📄</span>calculator.py</div>
+        <div class="tr-row folder indent-1" data-key="prompts" onclick="pickFile('prompts',this)"><span class="ic">📁</span>prompts/</div>
+        <div class="tr-row file indent-2" data-key="sysprompt" onclick="pickFile('sysprompt',this)"><span class="ic">📄</span>system.txt</div>
+        <div class="tr-row folder indent-1" data-key="evals" onclick="pickFile('evals',this)"><span class="ic">📁</span>evals/</div>
+        <div class="tr-row file indent-2" data-key="dataset" onclick="pickFile('dataset',this)"><span class="ic">📄</span>dataset.jsonl</div>
+        <div class="tr-row file indent-2" data-key="runeval" onclick="pickFile('runeval',this)"><span class="ic">📄</span>run_eval.py</div>
+        <div class="tr-row folder indent-1" data-key="tests" onclick="pickFile('tests',this)"><span class="ic">📁</span>tests/</div>
+        <div class="tr-row file indent-2" data-key="testtools" onclick="pickFile('testtools',this)"><span class="ic">📄</span>test_tools.py</div>
+        <div class="tr-row file indent-1" data-key="env" onclick="pickFile('env',this)"><span class="ic">⚙️</span>.env.example</div>
+        <div class="tr-row file indent-1" data-key="readme" onclick="pickFile('readme',this)"><span class="ic">📄</span>README.md</div>
+      </div>
+      <div class="gh-explain" id="ghExplain"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="lesson-block">
+    <div class="block-label"><span class="dot"></span>Quick check</div>
+    <div class="block-title">Test your understanding</div>
+    <div class="quiz-q">Your agent answered "What is 2 + 2?" correctly with "4" — but the trace shows it called the calculator tool 47 times before settling on the answer. Which metric is most important to fix?</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="answerQuiz(this,false,'The answer was &quot;4&quot;, which is correct. Task completion only tells you whether the final output is right. It does not catch wasteful loops along the way.')">Task completion — the agent must be getting the math wrong somewhere.</button>
+      <button class="quiz-opt" onclick="answerQuiz(this,true,'Right. The minimum calls needed is 1. The agent made 47. That gives a tool-call efficiency of 1/47 ≈ 0.02 — terrible. This is exactly the metric designed to catch loops where the agent technically succeeds but burns time and money getting there.')">Tool-call efficiency — the agent looped 47× when 1 call was enough.</button>
+      <button class="quiz-opt" onclick="answerQuiz(this,false,'Latency and cost are downstream symptoms. They will both be high here, but the root cause is the agent looping unnecessarily. Fixing the loop fixes both.')">Latency — 47 calls is obviously slow.</button>
+    </div>
+    <div class="quiz-feedback" id="quizFb"></div>
+    <div class="quiz-retry" id="quizRetry" style="display:none" onclick="resetQuiz()">Try again →</div>
+  </div>
+
+  <!-- Finale -->
+  <div class="finale">
+    <h3>You finished the course.</h3>
+    <p>You've gone from LLMs → agents → tools → memory → graphs → evaluation. Now build something — and run an eval on it before you ship.</p>
+  </div>
+
+  <div class="lesson-nav">
+    <div class="lesson-nav-left">Lesson 5 of 5 · ~7 min · 🎉 complete</div>
+    <div class="lesson-nav-right">
+      <a class="btn btn-ghost" href="04-langgraph.html">← Previous</a>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ RUN DATA ============
+const RUNS = {
+  good: {
+    rank:'good',
+    label:'Agent A',
+    completion:1.0, efficiency:1.0, latency:4200, cost:0.012,
+    minCalls:3, actualCalls:3,
+    verdict:{cls:'good', icon:'✓', text:'<strong>Excellent.</strong> The agent picked the right tool, ran it twice (once per quarter), and produced a clean comparison. Three steps, all useful, well under 5 seconds.'},
+    trace:[
+      {type:'think', tag:'think', text:'I need Q1 2025 and Q1 2024 revenue. I\'ll search both.', ms:'+0.4s'},
+      {type:'tool', tag:'tool · search', text:'Apple Q1 2025 revenue → $124.3B', ms:'+1.6s'},
+      {type:'tool', tag:'tool · search', text:'Apple Q1 2024 revenue → $119.6B', ms:'+3.1s'},
+      {type:'final', tag:'final', text:'$124.3B vs $119.6B → +3.9% YoY growth.', ms:'+4.2s'},
+    ]
+  },
+  mid: {
+    rank:'mid',
+    label:'Agent B',
+    completion:1.0, efficiency:0.43, latency:11800, cost:0.038,
+    minCalls:3, actualCalls:7,
+    verdict:{cls:'mid', icon:'△', text:'<strong>Correct answer, sloppy path.</strong> Got there in 7 steps when 3 would have done. Reached for the calculator twice instead of asking the LLM to do simple percentage math.'},
+    trace:[
+      {type:'think', tag:'think', text:'Let me search for Apple\'s Q1 2025 revenue.', ms:'+0.5s'},
+      {type:'tool', tag:'tool · search', text:'Apple Q1 2025 → $124.3B', ms:'+2.1s'},
+      {type:'think', tag:'think', text:'Now Q1 2024 for comparison.', ms:'+2.4s'},
+      {type:'tool', tag:'tool · search', text:'Apple Q1 2024 → $119.6B', ms:'+4.0s'},
+      {type:'tool', tag:'tool · calculator', text:'(124.3 - 119.6) = 4.7', ms:'+5.6s'},
+      {type:'tool', tag:'tool · calculator', text:'4.7 / 119.6 * 100 = 3.93', ms:'+7.4s'},
+      {type:'dup', tag:'tool · search (dup)', text:'Apple Q1 2024 revenue (re-fetched)', ms:'+10.0s'},
+      {type:'final', tag:'final', text:'$124.3B vs $119.6B → +3.93% YoY.', ms:'+11.8s'},
+    ]
+  },
+  bad: {
+    rank:'bad',
+    label:'Agent C',
+    completion:0.0, efficiency:0.25, latency:34500, cost:0.21,
+    minCalls:3, actualCalls:12,
+    verdict:{cls:'bad', icon:'✗', text:'<strong>Failed.</strong> Got stuck searching the same query, kept getting partial results, didn\'t adapt the query. Hit the 12-call iteration limit before producing an answer. Token cost is 17× the good run.'},
+    trace:[
+      {type:'think', tag:'think', text:'Searching Apple Q1 revenue...', ms:'+0.5s'},
+      {type:'tool', tag:'tool · search', text:'Apple Q1 revenue → ambiguous result', ms:'+2.6s'},
+      {type:'dup', tag:'tool · search', text:'Apple Q1 revenue → same result', ms:'+5.1s'},
+      {type:'dup', tag:'tool · search', text:'Apple Q1 revenue → same result', ms:'+7.8s'},
+      {type:'think', tag:'think', text:'Hmm. Let me try again.', ms:'+9.0s'},
+      {type:'dup', tag:'tool · search', text:'Apple Q1 revenue → same result', ms:'+11.6s'},
+      {type:'dup', tag:'tool · search', text:'Apple Q1 revenue → same result', ms:'+14.0s'},
+      {type:'dup', tag:'tool · search', text:'Apple Q1 revenue → same result', ms:'+17.5s'},
+      {type:'dup', tag:'tool · search', text:'Apple Q1 revenue → same result', ms:'+20.9s'},
+      {type:'dup', tag:'tool · search', text:'Apple Q1 revenue → same result', ms:'+24.3s'},
+      {type:'dup', tag:'tool · search', text:'Apple Q1 revenue → same result', ms:'+28.0s'},
+      {type:'dup', tag:'tool · search', text:'Apple Q1 revenue → same result', ms:'+31.6s'},
+      {type:'fail', tag:'fail · max iterations', text:'Iteration limit hit. No final answer produced.', ms:'+34.5s'},
+    ]
+  }
+};
+
+// ============ RENDER ============
+function pickRun(key){
+  document.querySelectorAll('.run-card').forEach(c=>c.classList.toggle('active', c.dataset.run===key));
+  const r = RUNS[key];
+
+  // Scoreboard
+  const sb = document.getElementById('scoreboard');
+  const compCls = r.completion>=0.9?'good':r.completion>=0.5?'mid':'bad';
+  const effCls = r.efficiency>=0.8?'good':r.efficiency>=0.5?'mid':'bad';
+  const latCls = r.latency<6000?'good':r.latency<15000?'mid':'bad';
+  const costCls = r.cost<0.05?'good':r.cost<0.1?'mid':'bad';
+  sb.innerHTML = `
+    <div class="score-tile ${compCls}"><div class="stl">Completion</div><div class="stv">${(r.completion*100).toFixed(0)}%</div></div>
+    <div class="score-tile ${effCls}"><div class="stl">Efficiency</div><div class="stv">${r.efficiency.toFixed(2)}</div></div>
+    <div class="score-tile ${latCls}"><div class="stl">Latency</div><div class="stv">${(r.latency/1000).toFixed(1)}s</div></div>
+    <div class="score-tile ${costCls}"><div class="stl">Cost</div><div class="stv">$${r.cost.toFixed(3)}</div></div>
+  `;
+
+  // Metrics
+  const mg = document.getElementById('metricsGrid');
+  mg.innerHTML = `
+    <div class="metric-card">
+      <div class="metric-head"><span class="metric-name">Task completion</span><span class="metric-val">${(r.completion*100).toFixed(0)}<span class="unit">%</span></span></div>
+      <div class="metric-bar-wrap"><div class="metric-bar ${compCls}" style="width:${r.completion*100}%"></div></div>
+      <div class="metric-note">${r.completion>=0.9?'<strong>Got the answer right.</strong> Both quarters reported, comparison made.':r.completion>=0.5?'<strong>Partially correct.</strong> Answer present but with issues.':'<strong>No final answer.</strong> Agent gave up before resolving.'}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-head"><span class="metric-name">Tool-call efficiency</span><span class="metric-val">${r.efficiency.toFixed(2)}</span></div>
+      <div class="metric-bar-wrap"><div class="metric-bar ${effCls}" style="width:${r.efficiency*100}%"></div></div>
+      <div class="metric-note"><strong>${r.actualCalls} calls made, ${r.minCalls} needed.</strong> ${r.efficiency>=0.8?'No waste.':r.efficiency>=0.4?'Some redundant steps.':'Major loop or duplicate calls.'}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-head"><span class="metric-name">Latency</span><span class="metric-val">${(r.latency/1000).toFixed(1)}<span class="unit">sec</span></span></div>
+      <div class="metric-bar-wrap"><div class="metric-bar ${latCls}" style="width:${Math.min(100,r.latency/350)}%"></div></div>
+      <div class="metric-note">${r.latency<6000?'<strong>Snappy.</strong> Well within the 10s user-patience window.':r.latency<15000?'<strong>Sluggish.</strong> Users start dropping off here.':'<strong>Way too slow.</strong> Users have already left.'}</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-head"><span class="metric-name">Cost</span><span class="metric-val">$${r.cost.toFixed(3)}</span></div>
+      <div class="metric-bar-wrap"><div class="metric-bar ${costCls}" style="width:${Math.min(100,r.cost*400)}%"></div></div>
+      <div class="metric-note">${r.cost<0.05?'<strong>Cheap.</strong> Scales to many users.':r.cost<0.1?'<strong>Adds up.</strong> Watch your unit economics.':'<strong>Burning money.</strong> Each call re-sends a growing trace.'}</div>
+    </div>
+  `;
+
+  // Trace
+  const tr = document.getElementById('evalTrace');
+  tr.innerHTML = r.trace.map(l=>`<div class="line ${l.type}"><span><span class="tag">${l.tag}</span>${l.text}</span><span class="ms">${l.ms}</span></div>`).join('');
+
+  // Verdict
+  const v = document.getElementById('evalVerdict');
+  v.className = 'eval-verdict ' + r.verdict.cls;
+  v.innerHTML = `<div class="icon">${r.verdict.icon}</div><div>${r.verdict.text}</div>`;
+}
+
+// ============ GITHUB TREE ============
+const GH = {
+  root: {tag:'/research-agent', title:'The project root',
+    body:'<p>This is the top-level repo. Note what\'s split out: <code>agents/</code>, <code>tools/</code>, <code>prompts/</code>, <code>evals/</code>, <code>tests/</code>. Each has one job. Click any folder or file on the left.</p><p>This separation is the whole point — when prompts change, you don\'t touch agent code. When you add a tool, you don\'t touch evals. Each piece can evolve independently.</p>'},
+  agents: {tag:'/agents', title:'Where your agents live',
+    body:'<p>One file per agent. Each defines the model, the toolset it has access to, the system prompt path, and the executor wiring.</p><p>Why separate? You may have a <code>research_agent</code> that searches the web and a <code>planner_agent</code> that breaks tasks into subtasks. Different prompts, different tools, different evals — but they share the same tools/ and prompts/ scaffolding.</p>'},
+  research: {tag:'agents/research_agent.py', title:'The main agent',
+    body:'<p>Imports tools from <code>tools/</code>, loads its system prompt from <code>prompts/system.txt</code>, and exports a single <code>agent</code> object. Keep this file boring and small — most of the actual logic lives elsewhere.</p>'},
+  planner: {tag:'agents/planner_agent.py', title:'A second agent',
+    body:'<p>A different agent that breaks down compound tasks into sub-goals. Shares the same tools but uses a different system prompt and possibly a different model (e.g. cheaper for planning, smarter for execution).</p>'},
+  tools: {tag:'/tools', title:'Reusable building blocks',
+    body:'<p>Tools are libraries. They don\'t know which agent is calling them. Each one has a clear docstring, typed inputs, and is importable from anywhere.</p><p>Treat tools as production code: they need their own tests, error handling, and timeout logic. A flaky tool will tank every agent that uses it.</p>'},
+  search: {tag:'tools/search.py', title:'A search tool',
+    body:'<p>Wraps DuckDuckGo or Tavily. Single responsibility: take a query string, return results. Has a retry policy, a timeout, and a docstring the LLM reads to decide when to call it.</p>'},
+  calc: {tag:'tools/calculator.py', title:'A calculator tool',
+    body:'<p>Wraps Python\'s <code>eval</code> (carefully!) or a sympy parser. Same pattern: clear input, clear output, unit-tested in <code>tests/test_tools.py</code>.</p>'},
+  prompts: {tag:'/prompts', title:'Prompts as files, not strings',
+    body:'<p>Keep prompts in plain <code>.txt</code> or <code>.md</code> files, not buried inside Python code. Then:</p><p>1. They\'re easy to diff in PRs. 2. Non-engineers can edit them. 3. You can version them and A/B test cleanly.</p>'},
+  sysprompt: {tag:'prompts/system.txt', title:'The system prompt',
+    body:'<p>The persona and instructions for the agent. "You are a research assistant. Use search to find facts. Cite sources. Don\'t guess." Iterating on this file is where 80% of agent improvement comes from — make it easy to change.</p>'},
+  evals: {tag:'/evals', title:'The most important folder',
+    body:'<p>If <code>tests/</code> proves your code runs, <code>evals/</code> proves your agent <em>behaves</em>. Contains a curated test dataset and the scoring script.</p><p>Run <code>python evals/run_eval.py</code> in CI on every PR. Block the merge if scores drop. This is what turns prompt engineering into prompt engineering.</p>'},
+  dataset: {tag:'evals/dataset.jsonl', title:'Your test set',
+    body:'<p>One JSON object per line: input, expected output, expected tools used. Start with 20 hand-curated examples covering the main task types. Grow it whenever a real user finds a failure mode — add it here so it never regresses.</p>'},
+  runeval: {tag:'evals/run_eval.py', title:'The scoring script',
+    body:'<p>Loads the dataset, runs the agent on each input, scores all four metrics (completion, efficiency, latency, cost), logs them to LangSmith or a CSV, and prints aggregates. The thing your CI calls.</p>'},
+  tests: {tag:'/tests', title:'Unit tests',
+    body:'<p>Boring software tests for the deterministic parts. Did the search tool return a list? Did the calculator handle division-by-zero? Fast, run on every commit. Different from <code>evals/</code>, which judges behavior, not correctness.</p>'},
+  testtools: {tag:'tests/test_tools.py', title:'Tool unit tests',
+    body:'<p>Standard pytest. Mock the external APIs, verify your wrappers handle edge cases. If a tool is broken, every agent that uses it is broken — catching it here is much cheaper than catching it in production.</p>'},
+  env: {tag:'.env.example', title:'Config template',
+    body:'<p>Lists the env vars your agent needs (<code>OPENAI_API_KEY</code>, <code>TAVILY_API_KEY</code>, etc.) without their values. Real keys live in a gitignored <code>.env</code> file or a secret manager.</p>'},
+  readme: {tag:'README.md', title:'The docs',
+    body:'<p>What the agent does, how to install, how to run the evals, what each metric means, and how to interpret a failing eval. Future-you will thank present-you for writing this.</p>'},
+};
+function pickFile(key, el){
+  document.querySelectorAll('#ghTree .tr-row').forEach(r=>r.classList.remove('active'));
+  if(el) el.classList.add('active');
+  const g = GH[key];
+  document.getElementById('ghExplain').innerHTML = `<div class="ex-tag">${g.tag}</div><h4>${g.title}</h4>${g.body}`;
+}
+
+// ============ QUIZ ============
+function answerQuiz(btn, correct, msg){
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.disabled=true;b.style.cursor='default'});
+  btn.classList.add(correct?'correct':'wrong');
+  const fb = document.getElementById('quizFb');
+  fb.className = 'quiz-feedback show ' + (correct?'right':'miss');
+  fb.innerHTML = msg;
+  if(!correct) document.getElementById('quizRetry').style.display = 'inline-block';
+}
+function resetQuiz(){
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.disabled=false;b.style.cursor='pointer';b.classList.remove('correct','wrong')});
+  document.getElementById('quizFb').classList.remove('show');
+  document.getElementById('quizRetry').style.display = 'none';
+}
+
+// ============ INIT ============
+pickRun('good');
+pickFile('root');
+</script>
+</body>
+</html>

@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LangGraph Introduction · MokshPath Interactive Lesson</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --orange:#E87A2E;--orange-dark:#D06A20;--orange-light:#F5943E;--orange-glow:rgba(232,122,46,0.12);
+  --navy:#2B2D42;--navy-dark:#1A1B2E;
+  --bg:#F3EDE7;--bg-card:#FFFFFF;--bg-light:#F9F5F0;
+  --text-primary:#2B2D42;--text-secondary:#6B6D7B;--text-muted:#9597A6;
+  --border:#E5DDD4;--green:#4CAF50;--green-light:#E8F5E9;--blue:#4285F4;--purple:#7E57C2;--red:#E57373;--yellow:#FFC107;
+  --shadow-sm:0 2px 8px rgba(43,45,66,0.06);--shadow-md:0 8px 24px rgba(43,45,66,0.08);--shadow-lg:0 16px 48px rgba(43,45,66,0.12);
+  --radius:14px;--radius-sm:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text-primary);-webkit-font-smoothing:antialiased;min-height:100vh}
+
+.topbar{background:var(--bg-card);border-bottom:1px solid var(--border);padding:0 2rem;height:72px;display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow-sm);position:sticky;top:0;z-index:50}
+.topbar-left{display:flex;align-items:center;gap:1rem}
+.lesson-tag{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--orange);background:var(--orange-glow);padding:.35rem .75rem;border-radius:50px}
+.lesson-title{font-family:'DM Serif Display',serif;font-size:1.15rem;color:var(--navy)}
+.topbar-logo{width:54px;height:54px}
+.topbar-logo img{width:100%;height:100%;object-fit:contain}
+
+.container{max-width:1100px;margin:0 auto;padding:2.5rem 2rem 4rem}
+.hero-section{text-align:center;margin-bottom:3rem}
+.hero-section h1{font-family:'DM Serif Display',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);color:var(--navy);line-height:1.2;margin-bottom:.7rem}
+.hero-section h1 em{font-style:normal;color:var(--orange)}
+.hero-section p{font-size:1rem;color:var(--text-secondary);line-height:1.6;max-width:620px;margin:0 auto}
+
+.lesson-block{background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius);padding:2rem;margin-bottom:1.8rem;box-shadow:var(--shadow-sm)}
+.block-label{display:inline-flex;align-items:center;gap:.4rem;font-size:.7rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--orange);margin-bottom:.6rem}
+.block-label .dot{width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.block-title{font-family:'DM Serif Display',serif;font-size:1.4rem;color:var(--navy);margin-bottom:.4rem}
+.block-sub{font-size:.9rem;color:var(--text-secondary);line-height:1.6;margin-bottom:1.5rem}
+
+/* State editor */
+.state-stage{background:var(--bg-light);border-radius:var(--radius-sm);padding:1.2rem;display:grid;grid-template-columns:1fr 1.3fr;gap:1.1rem}
+.state-form{display:flex;flex-direction:column;gap:.7rem}
+.state-form label{font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-secondary);margin-bottom:.2rem;display:block}
+.state-form input,.state-form select{width:100%;padding:.55rem .75rem;border:1.5px solid var(--border);border-radius:7px;font-family:inherit;font-size:.85rem;background:#fff}
+.state-form input:focus,.state-form select:focus{outline:none;border-color:var(--orange);box-shadow:0 0 0 3px rgba(232,122,46,0.1)}
+.state-actions{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.4rem}
+.state-display{background:var(--navy-dark);color:#E8E8F0;border-radius:8px;padding:1rem 1.1rem;font-family:'JetBrains Mono',monospace;font-size:.78rem;line-height:1.7;min-height:200px;overflow-x:auto}
+.state-display .key{color:#FF9F6B}
+.state-display .str{color:#9CCC65}
+.state-display .num{color:#64B5F6}
+.state-display .nul{color:#7B7E8C;font-style:italic}
+.state-display .brace{color:#E8E8F0}
+.state-display .flash{animation:flashKey 1s ease}
+@keyframes flashKey{0%{background:rgba(232,122,46,0.4)}100%{background:transparent}}
+
+/* Graph canvas */
+.graph-canvas{position:relative;background:var(--bg-light);border-radius:var(--radius-sm);padding:1.5rem;min-height:380px;margin-bottom:1rem;overflow:hidden}
+.graph-canvas svg{display:block;width:100%;height:380px}
+.lg-node{cursor:pointer;transition:all .3s}
+.lg-node circle{transition:all .35s cubic-bezier(.25,.46,.45,.94)}
+.lg-node.active circle{filter:drop-shadow(0 0 12px rgba(232,122,46,0.5));stroke-width:3.5}
+.lg-node text{font-family:'DM Serif Display',serif;font-size:13px;fill:#fff;text-anchor:middle;pointer-events:none;font-weight:500}
+.lg-node .sub{font-family:'Plus Jakarta Sans',sans-serif;font-size:9px;fill:rgba(255,255,255,0.8);font-weight:500}
+.lg-edge{stroke:#9597A6;stroke-width:2;fill:none;transition:all .3s}
+.lg-edge.active{stroke:var(--orange);stroke-width:3}
+.lg-edge.taken{stroke:var(--green);stroke-width:3}
+.lg-edge.skipped{stroke:#D8D2C9;stroke-dasharray:4,4}
+.lg-edge-label{font-family:'JetBrains Mono',monospace;font-size:10px;fill:var(--text-secondary);font-weight:600}
+.lg-edge-label.active{fill:var(--orange);font-weight:700}
+.lg-edge-label.taken{fill:var(--green);font-weight:700}
+
+/* Routing controls */
+.routing-row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin-bottom:.9rem}
+.routing-row .lbl{font-size:.72rem;color:var(--text-muted);font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-right:.2rem}
+.routing-pill{padding:.45rem .9rem;border:1.5px solid var(--border);background:var(--bg-card);border-radius:50px;font-size:.78rem;color:var(--text-secondary);cursor:pointer;font-family:inherit;transition:all .2s;font-weight:500}
+.routing-pill:hover{border-color:var(--orange);color:var(--orange)}
+.routing-pill.selected{background:var(--orange);color:#fff;border-color:var(--orange)}
+
+.run-trace{background:var(--navy-dark);color:#E8E8F0;border-radius:8px;padding:1rem 1.1rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.65;max-height:240px;overflow-y:auto;min-height:110px;margin-top:.7rem}
+.run-trace .line{padding:.3rem .55rem;border-radius:5px;margin-bottom:.3rem;border-left:3px solid transparent;animation:slideIn .3s ease}
+.run-trace .line.node{border-left-color:var(--blue);background:rgba(66,133,244,0.1)}
+.run-trace .line.cond{border-left-color:var(--orange);background:rgba(232,122,46,0.1)}
+.run-trace .line.hitl{border-left-color:var(--yellow);background:rgba(255,193,7,0.1)}
+.run-trace .line.end{border-left-color:var(--green);background:rgba(76,175,80,0.1);font-weight:600}
+.run-trace .tag{display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.07em;text-transform:uppercase;padding:.08rem .4rem;border-radius:4px;margin-right:.5rem;color:#fff}
+.run-trace .node .tag{background:var(--blue)}
+.run-trace .cond .tag{background:var(--orange)}
+.run-trace .hitl .tag{background:var(--yellow);color:#5D4500}
+.run-trace .end .tag{background:var(--green)}
+.run-trace .empty{color:rgba(255,255,255,0.4);font-style:italic}
+@keyframes slideIn{from{opacity:0;transform:translateX(-5px)}to{opacity:1;transform:translateX(0)}}
+
+/* HITL approval card */
+.hitl-card{background:linear-gradient(135deg,#FFF8E1,#FFECB3);border:2px solid var(--yellow);border-radius:var(--radius-sm);padding:1.2rem 1.4rem;margin-top:.9rem;display:none}
+.hitl-card.show{display:block;animation:slideIn .35s ease}
+.hitl-card-title{display:flex;align-items:center;gap:.5rem;font-weight:700;color:#5D4500;font-size:.9rem;margin-bottom:.4rem;font-family:'DM Serif Display',serif}
+.hitl-card-title .ic{width:24px;height:24px;border-radius:50%;background:var(--yellow);color:#5D4500;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800}
+.hitl-card-body{font-size:.83rem;color:#5D4500;line-height:1.55;margin-bottom:.9rem}
+.hitl-card-body code{font-family:'JetBrains Mono',monospace;background:rgba(255,255,255,0.5);padding:.15rem .4rem;border-radius:4px;font-size:.78rem}
+.hitl-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.btn-approve{background:var(--green);color:#fff;padding:.6rem 1.2rem;border:none;border-radius:8px;font-family:inherit;font-size:.83rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-approve:hover{background:#388E3C;transform:translateY(-1px);box-shadow:0 4px 12px rgba(76,175,80,0.3)}
+.btn-reject{background:var(--red);color:#fff;padding:.6rem 1.2rem;border:none;border-radius:8px;font-family:inherit;font-size:.83rem;font-weight:600;cursor:pointer;transition:all .2s}
+.btn-reject:hover{background:#C62828;transform:translateY(-1px);box-shadow:0 4px 12px rgba(229,115,115,0.3)}
+
+/* Concept toggles */
+.concepts-tab-row{display:flex;gap:.4rem;background:var(--bg-light);padding:.35rem;border-radius:10px;margin-bottom:1.1rem;width:fit-content}
+.concept-tab{padding:.5rem 1rem;border:none;background:transparent;font-family:inherit;font-size:.8rem;font-weight:600;color:var(--text-secondary);cursor:pointer;border-radius:7px;transition:all .25s}
+.concept-tab.active{background:var(--bg-card);color:var(--orange);box-shadow:var(--shadow-sm)}
+.concept-pane{display:none}
+.concept-pane.active{display:block;animation:fadeIn .3s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.concept-pane h5{font-family:'DM Serif Display',serif;font-size:1.05rem;color:var(--navy);margin-bottom:.4rem}
+.concept-pane p{font-size:.85rem;color:var(--text-secondary);line-height:1.6;margin-bottom:.7rem}
+.concept-pane pre{background:var(--navy-dark);color:#E8E8F0;padding:1rem;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.76rem;line-height:1.65;overflow-x:auto}
+.concept-pane pre .kw{color:#FF9F6B}
+.concept-pane pre .str{color:#9CCC65}
+.concept-pane pre .com{color:#7B7E8C;font-style:italic}
+.concept-pane pre .fn{color:#64B5F6}
+.concept-pane pre .dec{color:#E8A040}
+
+/* Quiz */
+.quiz-q{font-size:.95rem;font-weight:600;color:var(--navy);margin-bottom:1rem}
+.quiz-opts{display:flex;flex-direction:column;gap:.5rem}
+.quiz-opt{padding:.85rem 1.1rem;background:var(--bg-light);border:1.5px solid var(--border);border-radius:9px;cursor:pointer;font-size:.85rem;transition:all .2s;text-align:left;font-family:inherit;color:var(--text-primary)}
+.quiz-opt:hover{border-color:var(--orange);background:#fff}
+.quiz-opt.correct{border-color:var(--green);background:var(--green-light);color:#2E7D32}
+.quiz-opt.wrong{border-color:#E57373;background:#FFEBEE;color:#C62828}
+.quiz-feedback{margin-top:.8rem;padding:.85rem 1rem;border-radius:8px;font-size:.83rem;line-height:1.55;display:none}
+.quiz-feedback.show{display:block;animation:slideIn .3s ease}
+.quiz-feedback.right{background:var(--green-light);color:#2E7D32;border-left:3px solid var(--green)}
+.quiz-feedback.miss{background:#FFEBEE;color:#C62828;border-left:3px solid #E57373}
+
+.btn{padding:.6rem 1.2rem;border:none;border-radius:9px;font-family:inherit;font-size:.83rem;font-weight:600;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.4rem;text-decoration:none}
+.btn-primary{background:var(--orange);color:#fff}.btn-primary:hover{background:var(--orange-dark);transform:translateY(-1px);box-shadow:0 4px 14px rgba(232,122,46,0.3)}
+.btn-primary:disabled{background:var(--text-muted);cursor:not-allowed;transform:none;box-shadow:none}
+.btn-ghost{background:transparent;border:1.5px solid var(--border);color:var(--text-secondary)}.btn-ghost:hover{border-color:var(--orange);color:var(--orange)}
+
+.lesson-nav{margin-top:2.5rem;padding-top:2rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem}
+.lesson-nav-left{font-size:.8rem;color:var(--text-muted)}
+.lesson-nav-right{display:flex;gap:.6rem}
+
+@media(max-width:900px){
+  .state-stage{grid-template-columns:1fr}
+  .graph-canvas svg{height:320px}
+}
+@media(max-width:768px){
+  .container{padding:1.5rem 1.1rem 3rem}
+  .topbar{padding:0 1.1rem;height:64px}
+  .topbar-logo{width:42px;height:42px}
+  .lesson-title{font-size:.95rem}
+  .lesson-block{padding:1.4rem}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <span class="lesson-tag">Lesson 04</span>
+    <span class="lesson-title">LangGraph Introduction</span>
+  </div>
+  <div class="topbar-logo"><img src="logo.svg" alt="MokshPath"></div>
+</header>
+
+<div class="container">
+
+  <div class="hero-section">
+    <h1>LangGraph — <em>stateful agents</em></h1>
+    <p>LangChain ran in straight lines. LangGraph runs in <em>graphs</em>: nodes that share state, edges that can branch based on what just happened, and human-in-the-loop checkpoints baked in. Play with the graph below to feel it.</p>
+  </div>
+
+  <!-- BLOCK 1: Stateful agents -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Concept 1 · Edit state, watch it persist</span>
+    <h2 class="block-title">Stateful agents — one shared state object</h2>
+    <p class="block-sub">In LangGraph, every node reads from and writes to the <strong>same state dict</strong>. Edit a field below — that's what a node does when it runs. The state persists across the whole graph.</p>
+
+    <div class="state-stage">
+      <div class="state-form">
+        <div>
+          <label>messages (last user input)</label>
+          <input type="text" id="sMsg" value="I need help refunding my order" oninput="updateState()">
+        </div>
+        <div>
+          <label>user_tier</label>
+          <select id="sTier" onchange="updateState()">
+            <option>standard</option>
+            <option selected>premium</option>
+            <option>enterprise</option>
+          </select>
+        </div>
+        <div>
+          <label>retrieved_docs (count)</label>
+          <input type="number" id="sDocs" value="0" min="0" max="10" oninput="updateState()">
+        </div>
+        <div>
+          <label>needs_approval</label>
+          <select id="sApproval" onchange="updateState()">
+            <option value="false">false</option>
+            <option value="true" selected>true</option>
+          </select>
+        </div>
+        <div class="state-actions">
+          <button class="btn btn-ghost" onclick="resetState()">↺ Reset</button>
+          <button class="btn btn-primary" onclick="document.getElementById('runGraphBtn').scrollIntoView({behavior:'smooth',block:'center'})">Now run the graph ↓</button>
+        </div>
+      </div>
+      <div class="state-display" id="stateDisplay"></div>
+    </div>
+  </div>
+
+  <!-- BLOCK 2: Conditional edges + HITL -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Concept 2 · Run the graph</span>
+    <h2 class="block-title">Conditional edges + HITL checkpoints</h2>
+    <p class="block-sub">A <strong>conditional edge</strong> picks the next node based on state. A <strong>checkpoint</strong> pauses execution and asks a human. Pick a routing decision, then press <em>Run</em> to walk through the graph.</p>
+
+    <div class="routing-row">
+      <span class="lbl">Routing logic on "retrieve_or_answer":</span>
+      <button class="routing-pill selected" data-route="retrieve" onclick="setRoute('retrieve')">User asks factual question → retrieve</button>
+      <button class="routing-pill" data-route="answer" onclick="setRoute('answer')">User makes small talk → answer directly</button>
+    </div>
+
+    <div class="graph-canvas">
+      <svg viewBox="0 0 780 380" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="lg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#9597A6"/>
+          </marker>
+          <marker id="lg-arrow-active" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#E87A2E"/>
+          </marker>
+          <marker id="lg-arrow-taken" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M0,0 L10,5 L0,10 Z" fill="#4CAF50"/>
+          </marker>
+        </defs>
+
+        <!-- Edges -->
+        <path id="e_start_route" class="lg-edge" d="M110,80 L240,80" marker-end="url(#lg-arrow)"/>
+        <text x="175" y="70" class="lg-edge-label" id="el_start_route">always</text>
+
+        <path id="e_route_retrieve" class="lg-edge" d="M340,80 L450,80" marker-end="url(#lg-arrow)"/>
+        <text x="395" y="70" class="lg-edge-label" id="el_route_retrieve">if factual</text>
+
+        <path id="e_route_answer" class="lg-edge" d="M290,110 Q400,200 540,260" marker-end="url(#lg-arrow)"/>
+        <text x="370" y="190" class="lg-edge-label" id="el_route_answer">if small talk</text>
+
+        <path id="e_retrieve_check" class="lg-edge" d="M550,80 L660,80" marker-end="url(#lg-arrow)"/>
+        <text x="605" y="70" class="lg-edge-label" id="el_retrieve_check">retrieved</text>
+
+        <path id="e_check_answer" class="lg-edge" d="M690,110 Q620,200 555,255" marker-end="url(#lg-arrow)"/>
+        <text x="655" y="190" class="lg-edge-label" id="el_check_answer">if approved</text>
+
+        <path id="e_check_reject" class="lg-edge" d="M690,110 L690,255" marker-end="url(#lg-arrow)"/>
+        <text x="700" y="190" class="lg-edge-label" id="el_check_reject">if rejected</text>
+
+        <path id="e_answer_end" class="lg-edge" d="M460,290 L390,290" marker-end="url(#lg-arrow)"/>
+        <text x="425" y="280" class="lg-edge-label">done</text>
+
+        <!-- Nodes -->
+        <g class="lg-node" id="n_start">
+          <circle cx="65" cy="80" r="42" fill="#4285F4" stroke="#4285F4" stroke-width="2"/>
+          <text x="65" y="78">START</text>
+          <text x="65" y="92" class="sub">entry</text>
+        </g>
+
+        <g class="lg-node" id="n_route">
+          <circle cx="295" cy="80" r="48" fill="#E87A2E" stroke="#E87A2E" stroke-width="2"/>
+          <text x="295" y="73">classify</text>
+          <text x="295" y="87" class="sub">conditional</text>
+          <text x="295" y="100" class="sub">edge</text>
+        </g>
+
+        <g class="lg-node" id="n_retrieve">
+          <circle cx="500" cy="80" r="44" fill="#7E57C2" stroke="#7E57C2" stroke-width="2"/>
+          <text x="500" y="78">retrieve</text>
+          <text x="500" y="92" class="sub">vector_db</text>
+        </g>
+
+        <g class="lg-node" id="n_check">
+          <circle cx="715" cy="80" r="44" fill="#FFC107" stroke="#FFC107" stroke-width="2"/>
+          <text x="715" y="72" style="fill:#5D4500">human</text>
+          <text x="715" y="86" style="fill:#5D4500">check</text>
+          <text x="715" y="100" class="sub" style="fill:#5D4500">HITL</text>
+        </g>
+
+        <g class="lg-node" id="n_answer">
+          <circle cx="500" cy="290" r="44" fill="#4CAF50" stroke="#4CAF50" stroke-width="2"/>
+          <text x="500" y="288">answer</text>
+          <text x="500" y="302" class="sub">LLM reply</text>
+        </g>
+
+        <g class="lg-node" id="n_reject">
+          <circle cx="690" cy="290" r="40" fill="#E57373" stroke="#E57373" stroke-width="2"/>
+          <text x="690" y="288">reject</text>
+          <text x="690" y="302" class="sub">log + stop</text>
+        </g>
+
+        <g class="lg-node" id="n_end">
+          <circle cx="340" cy="290" r="40" fill="#2B2D42" stroke="#2B2D42" stroke-width="2"/>
+          <text x="340" y="294">END</text>
+        </g>
+      </svg>
+    </div>
+
+    <div style="display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;justify-content:space-between">
+      <div style="display:flex;gap:.6rem;flex-wrap:wrap">
+        <button class="btn btn-primary" id="runGraphBtn" onclick="runGraph()">▶ Run graph</button>
+        <button class="btn btn-ghost" onclick="resetRun()">↺ Reset</button>
+      </div>
+      <div style="font-size:.75rem;color:var(--text-muted)">
+        <span style="display:inline-block;width:10px;height:3px;background:var(--orange);margin-right:.3rem;vertical-align:middle"></span>active path
+        &nbsp;
+        <span style="display:inline-block;width:10px;height:3px;background:var(--green);margin-right:.3rem;vertical-align:middle"></span>taken
+      </div>
+    </div>
+
+    <div class="hitl-card" id="hitlCard">
+      <div class="hitl-card-title"><span class="ic">!</span> Human-in-the-loop checkpoint</div>
+      <div class="hitl-card-body">
+        The agent wants to call: <code id="hitlAction">refund_order(order_id="...")</code><br>
+        This action is flagged as sensitive — graph is <strong>paused</strong> until you approve or reject.
+      </div>
+      <div class="hitl-actions">
+        <button class="btn-approve" onclick="hitlDecide(true)">✓ Approve</button>
+        <button class="btn-reject" onclick="hitlDecide(false)">✕ Reject</button>
+      </div>
+    </div>
+
+    <div class="run-trace" id="runTrace"><span class="empty">// Press Run to execute the graph. State will flow node-by-node.</span></div>
+  </div>
+
+  <!-- BLOCK 3: Concepts deep-dive (tabs) -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Concept 3 · The code behind it</span>
+    <h2 class="block-title">Three pieces of LangGraph code</h2>
+    <p class="block-sub">Click between the tabs to see how each concept actually shows up in code.</p>
+
+    <div class="concepts-tab-row">
+      <button class="concept-tab active" onclick="showConcept(0)">State</button>
+      <button class="concept-tab" onclick="showConcept(1)">Conditional edge</button>
+      <button class="concept-tab" onclick="showConcept(2)">HITL checkpoint</button>
+    </div>
+
+    <div class="concept-pane active">
+      <h5>Define the shared state with a TypedDict</h5>
+      <p>Every node receives this dict, and any field it returns is merged back in. <code>Annotated[..., add_messages]</code> tells LangGraph how to combine values (e.g. append vs replace).</p>
+      <pre><span class="kw">from</span> typing <span class="kw">import</span> Annotated, TypedDict
+<span class="kw">from</span> langgraph.graph <span class="kw">import</span> add_messages
+
+<span class="kw">class</span> <span class="fn">AgentState</span>(TypedDict):
+    messages: Annotated[list, add_messages]
+    user_tier: str
+    retrieved_docs: list
+    needs_approval: bool</pre>
+    </div>
+
+    <div class="concept-pane">
+      <h5>Route to the next node based on state</h5>
+      <p>A conditional edge is just a function that returns the name of the next node. The graph wires it with <code>add_conditional_edges</code>.</p>
+      <pre><span class="kw">def</span> <span class="fn">route_after_classify</span>(state: AgentState) -> str:
+    last_msg = state[<span class="str">"messages"</span>][-1].content.lower()
+    <span class="kw">if</span> any(w <span class="kw">in</span> last_msg <span class="kw">for</span> w <span class="kw">in</span> [<span class="str">"hi"</span>, <span class="str">"hello"</span>, <span class="str">"thanks"</span>]):
+        <span class="kw">return</span> <span class="str">"answer"</span>          <span class="com"># skip retrieval</span>
+    <span class="kw">return</span> <span class="str">"retrieve"</span>             <span class="com"># factual → go retrieve</span>
+
+graph.add_conditional_edges(
+    <span class="str">"classify"</span>,
+    route_after_classify,
+    {<span class="str">"retrieve"</span>: <span class="str">"retrieve"</span>, <span class="str">"answer"</span>: <span class="str">"answer"</span>}
+)</pre>
+    </div>
+
+    <div class="concept-pane">
+      <h5>Pause for human approval with a checkpoint</h5>
+      <p>Compile the graph with <code>interrupt_before=["human_check"]</code>. Execution stops there; your app inspects state, asks a human, then resumes with <code>graph.invoke(None, config)</code>.</p>
+      <pre><span class="kw">from</span> langgraph.checkpoint.memory <span class="kw">import</span> MemorySaver
+
+memory = MemorySaver()
+app = graph.compile(
+    checkpointer=memory,
+    interrupt_before=[<span class="str">"human_check"</span>]   <span class="com"># pause here</span>
+)
+
+<span class="com"># Run until the checkpoint</span>
+app.invoke({<span class="str">"messages"</span>: [...]}, config)
+
+<span class="com"># Human approves → resume from where we paused</span>
+app.invoke(<span class="kw">None</span>, config)</pre>
+    </div>
+  </div>
+
+  <!-- BLOCK 4: Quiz -->
+  <div class="lesson-block">
+    <span class="block-label"><span class="dot"></span> Quick check</span>
+    <h2 class="block-title">Test yourself</h2>
+
+    <div class="quiz-q">An invoice-approval agent should auto-process invoices under $1,000 but require a human review for anything above. Which LangGraph feature handles this best?</div>
+    <div class="quiz-opts">
+      <button class="quiz-opt" onclick="answerQuiz(this,false,'Memory stores past conversation context — it doesn\'t make routing decisions. You need something that branches based on a value in state.')">ConversationBufferMemory</button>
+      <button class="quiz-opt" onclick="answerQuiz(this,true,'Right. A conditional edge after the &quot;read_invoice&quot; node looks at state[&quot;amount&quot;] and routes to either &quot;auto_approve&quot; or &quot;human_check&quot; (with interrupt_before). That\'s exactly the pattern shown above.')">A conditional edge that branches on state["amount"], plus a HITL checkpoint on the human-review node.</button>
+      <button class="quiz-opt" onclick="answerQuiz(this,false,'A chain runs the same steps every time. Auto vs human review is the definition of a branch — you need conditional routing.')">A linear chain with two prompts.</button>
+    </div>
+    <div class="quiz-feedback" id="quizFb"></div>
+  </div>
+
+  <!-- Nav -->
+  <div class="lesson-nav">
+    <div class="lesson-nav-left">Lesson 4 of 5 · ~8 min</div>
+    <div class="lesson-nav-right">
+      <a href="03-memory.html" class="btn btn-ghost">← Previous</a>
+      <a href="05-agent-evaluation.html" class="btn btn-primary">Next: Agent Evaluation →</a>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ===== STATE EDITOR ===== */
+function buildState(){
+  return {
+    messages: [document.getElementById('sMsg').value],
+    user_tier: document.getElementById('sTier').value,
+    retrieved_docs: Array.from({length:parseInt(document.getElementById('sDocs').value||0)},(_,i)=>'doc_'+(i+1)),
+    needs_approval: document.getElementById('sApproval').value==='true'
+  };
+}
+
+function updateState(flashKey){
+  const s = buildState();
+  const html = `<span class="brace">{</span>
+  <span class="key">"messages"</span>: [<span class="str">"${escapeHtml(s.messages[0])}"</span>],
+  <span class="key">"user_tier"</span>: <span class="str">"${s.user_tier}"</span>,
+  <span class="key">"retrieved_docs"</span>: [${s.retrieved_docs.length? s.retrieved_docs.map(d=>`<span class="str">"${d}"</span>`).join(', '):''}],
+  <span class="key">"needs_approval"</span>: <span class="num">${s.needs_approval}</span>
+<span class="brace">}</span>`;
+  document.getElementById('stateDisplay').innerHTML = html;
+}
+function resetState(){
+  document.getElementById('sMsg').value='I need help refunding my order';
+  document.getElementById('sTier').value='premium';
+  document.getElementById('sDocs').value=0;
+  document.getElementById('sApproval').value='true';
+  updateState();
+}
+
+/* ===== GRAPH RUNNER ===== */
+let currentRoute = 'retrieve';
+function setRoute(r){
+  currentRoute = r;
+  document.querySelectorAll('.routing-pill').forEach(p=>p.classList.toggle('selected', p.dataset.route===r));
+}
+
+function resetRun(){
+  document.querySelectorAll('.lg-node').forEach(n=>n.classList.remove('active'));
+  document.querySelectorAll('.lg-edge').forEach(e=>{e.classList.remove('active','taken','skipped');e.setAttribute('marker-end','url(#lg-arrow)');});
+  document.querySelectorAll('.lg-edge-label').forEach(e=>e.classList.remove('active','taken'));
+  document.getElementById('runTrace').innerHTML='<span class="empty">// Press Run to execute the graph. State will flow node-by-node.</span>';
+  document.getElementById('hitlCard').classList.remove('show');
+  document.getElementById('runGraphBtn').disabled=false;
+  document.getElementById('runGraphBtn').innerHTML='▶ Run graph';
+}
+
+let hitlResolve = null;
+
+async function runGraph(){
+  resetRun();
+  document.getElementById('runGraphBtn').disabled=true;
+  document.getElementById('runGraphBtn').innerHTML='Running…';
+  const trace = document.getElementById('runTrace'); trace.innerHTML='';
+  const state = buildState();
+  addTrace('node','START','Entering graph. Initial state loaded.');
+  activate('n_start','e_start_route','el_start_route');
+  await delay(700);
+  taken('e_start_route','el_start_route');
+
+  // classify node
+  activate('n_route');
+  addTrace('cond','classify','Looking at state["messages"][0] to decide which path to take.');
+  await delay(800);
+
+  if(currentRoute === 'answer'){
+    // small talk → straight to answer
+    addTrace('cond','conditional_edge','Routing → "answer" (small talk detected).');
+    activate(null,'e_route_answer','el_route_answer');
+    await delay(700);
+    taken('e_route_answer','el_route_answer');
+    skip('e_route_retrieve','el_route_retrieve');
+    skip('e_retrieve_check','el_retrieve_check');
+    skip('e_check_answer','el_check_answer');
+    skip('e_check_reject','el_check_reject');
+
+    activate('n_answer');
+    addTrace('node','answer','LLM generates a reply.');
+    await delay(700);
+    activate(null,'e_answer_end');
+    await delay(500);
+    taken('e_answer_end');
+    activate('n_end');
+    addTrace('end','END','Graph complete. Output returned to user.');
+    finishRun();
+    return;
+  }
+
+  // factual path → retrieve
+  addTrace('cond','conditional_edge','Routing → "retrieve" (factual question).');
+  activate(null,'e_route_retrieve','el_route_retrieve');
+  await delay(700);
+  taken('e_route_retrieve','el_route_retrieve');
+  skip('e_route_answer','el_route_answer');
+
+  activate('n_retrieve');
+  addTrace('node','retrieve','Calling vector_db.search() — pulling top-k chunks.');
+  await delay(900);
+  addTrace('node','state update',`retrieved_docs: ${state.retrieved_docs.length||3} chunks loaded into state.`);
+  await delay(400);
+  activate(null,'e_retrieve_check','el_retrieve_check');
+  await delay(600);
+  taken('e_retrieve_check','el_retrieve_check');
+
+  // HITL check
+  activate('n_check');
+  addTrace('hitl','human_check','⏸ Graph PAUSED — waiting for human approval.');
+  const hitlAction = state.messages[0].toLowerCase().includes('refund')
+    ? 'refund_order(user="'+state.user_tier+'_customer")'
+    : 'send_action(state.messages)';
+  document.getElementById('hitlAction').textContent = hitlAction;
+  document.getElementById('hitlCard').classList.add('show');
+
+  // Wait for human decision
+  const approved = await new Promise(r=>{hitlResolve = r;});
+  document.getElementById('hitlCard').classList.remove('show');
+
+  if(approved){
+    addTrace('hitl','human','✓ Human approved — resuming graph.');
+    activate(null,'e_check_answer','el_check_answer');
+    await delay(600);
+    taken('e_check_answer','el_check_answer');
+    skip('e_check_reject','el_check_reject');
+
+    activate('n_answer');
+    addTrace('node','answer','LLM generates grounded reply using retrieved_docs.');
+    await delay(700);
+    activate(null,'e_answer_end');
+    await delay(500);
+    taken('e_answer_end');
+    activate('n_end');
+    addTrace('end','END','Graph complete. Refund processed. ✓');
+  } else {
+    addTrace('hitl','human','✕ Human rejected — routing to reject node.');
+    activate(null,'e_check_reject','el_check_reject');
+    await delay(600);
+    taken('e_check_reject','el_check_reject');
+    skip('e_check_answer','el_check_answer');
+    activate('n_reject');
+    addTrace('end','reject','Action denied. Logged + user notified.');
+  }
+  finishRun();
+}
+
+function hitlDecide(approved){
+  if(hitlResolve){hitlResolve(approved); hitlResolve=null;}
+}
+
+function finishRun(){
+  document.getElementById('runGraphBtn').disabled=false;
+  document.getElementById('runGraphBtn').innerHTML='▶ Run again';
+}
+
+function activate(nodeId, edgeId, labelId){
+  if(nodeId){
+    document.querySelectorAll('.lg-node').forEach(n=>n.classList.remove('active'));
+    document.getElementById(nodeId).classList.add('active');
+  }
+  if(edgeId){
+    const e=document.getElementById(edgeId);
+    e.classList.add('active');
+    e.setAttribute('marker-end','url(#lg-arrow-active)');
+  }
+  if(labelId) document.getElementById(labelId).classList.add('active');
+}
+function taken(edgeId, labelId){
+  const e=document.getElementById(edgeId);
+  e.classList.remove('active');
+  e.classList.add('taken');
+  e.setAttribute('marker-end','url(#lg-arrow-taken)');
+  if(labelId){
+    document.getElementById(labelId).classList.remove('active');
+    document.getElementById(labelId).classList.add('taken');
+  }
+}
+function skip(edgeId, labelId){
+  document.getElementById(edgeId).classList.add('skipped');
+  if(labelId) document.getElementById(labelId).style.opacity='.3';
+}
+
+function addTrace(cls,tag,text){
+  const t = document.getElementById('runTrace');
+  if(t.querySelector('.empty')) t.innerHTML='';
+  const d = document.createElement('div');
+  d.className='line '+cls;
+  d.innerHTML='<span class="tag">'+tag+'</span>'+escapeHtml(text);
+  t.appendChild(d);t.scrollTop=t.scrollHeight;
+}
+function delay(ms){return new Promise(r=>setTimeout(r,ms));}
+function escapeHtml(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+
+/* ===== CONCEPT TABS ===== */
+function showConcept(i){
+  document.querySelectorAll('.concept-tab').forEach((t,j)=>t.classList.toggle('active',j===i));
+  document.querySelectorAll('.concept-pane').forEach((p,j)=>p.classList.toggle('active',j===i));
+}
+
+/* ===== QUIZ ===== */
+function answerQuiz(btn,correct,msg){
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.disabled=true;b.style.cursor='default'});
+  btn.classList.add(correct?'correct':'wrong');
+  const fb = document.getElementById('quizFb');
+  fb.className='quiz-feedback show '+(correct?'right':'miss');
+  fb.innerHTML=(correct?'✓ ':'✗ ')+msg+(correct?'':' <a href="javascript:resetQuiz()" style="color:inherit;font-weight:600;text-decoration:underline">Try again</a>');
+}
+function resetQuiz(){
+  document.querySelectorAll('.quiz-opt').forEach(b=>{b.disabled=false;b.style.cursor='pointer';b.classList.remove('correct','wrong')});
+  document.getElementById('quizFb').classList.remove('show');
+}
+
+/* ===== INIT ===== */
+window.addEventListener('DOMContentLoaded',updateState);
+</script>
+
+</body>
+</html>
